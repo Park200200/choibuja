@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>최부자댁 | 시대를 잇는 공존과 상생의 정신</title>
+    <!-- 명조체(헤드라이트용)와 산세리프(디지털 가독성 본문용) 혼용 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600&family=Pretendard:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Flatpickr Datepicker CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/light.css">
+    <style>
+        :root {
+            /* Minimalist Heritage UX 톤앤매너 */
+            --primary: #3B2F2A; /* 고택의 정취를 담은 Deep Brown */
+            --point: #AA8B56; /* 은은한 놋그릇 또는 금박 느낌의 Accent */
+            --bg: #F9F6F0; /* 한지의 따뜻함을 구현한 Cream Ivory */
+            --bg-dark: #2A2421; /* 다크 모드/푸터 등 묵직한 영역 */
+            --text-main: #333333;
+            --text-light: #777777;
+            --border: #DFD7C8; /* 창호지 그리드를 위한 은은한 테두리 색상 */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Pretendard', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text-main); 
+            line-height: 1.6; 
+            overflow-x: hidden; 
+        }
+        
+        h1, h2, h3, .serif { font-family: 'Noto Serif KR', serif; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* Top Bar - 문의처 고정 노출 (기획안 반영) */
+        .top-bar {
+            background: var(--bg-dark);
+            color: rgba(255,255,255,0.8);
+            font-size: 0.8rem;
+            padding: 8px 60px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+            z-index: 1001;
+            position: relative;
+        }
+        .top-bar span { letter-spacing: 0.5px; }
+        .top-bar strong { color: var(--point); font-weight: 500; }
+
+        /* Navigation - 반응형 및 스크롤 감지 */
+        nav { 
+            position: fixed; /* sticky 대신 fixed로 띠워서 배경 이미지와 겹치도록 함 */
+            top: 40px; /* top-bar 임시 높이만큼 내림 */
+            width: 100%; 
+            z-index: 1000; 
+            padding: 20px 60px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            transition: all 0.4s ease; 
+            /* 자바스크립트에서 관리하는 투명도 CSS 변수 연동 */
+            background: var(--gnb-bg-color, rgba(249, 246, 240, 0.95)); 
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+        /* 스크롤 시 헤더 디자인 변경 */
+        #navbar.scrolled {
+            top: 0; /* 스크롤 시 화면 맨 위로 붙음 */
+            padding: 10px 40px;
+            background: var(--gnb-scrolled-bg-color, rgba(255, 255, 255, 0.98)); 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        
+        nav .logo { font-size: 1.5rem; font-weight: 600; color: var(--primary); letter-spacing: 1.5px; }
+
+        .menu { display: flex; gap: 70px; margin-right: 20px; }
+        .menu-item { position: relative; padding: 10px 0; }
+        .menu-item > a { color: var(--primary); font-weight: 500; font-size: 1.05rem; transition: 0.3s; padding-bottom: 5px; }
+        
+        .menu-item > a::after { 
+            content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; 
+            background-color: var(--point); transition: 0.3s; 
+        }
+        .menu-item:hover > a::after { width: 100%; }
+
+        /* Sub Menu (전체 풀다운 Mega Menu 스타일 - PC 전용 배경판) */
+        nav::before {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            height: 0;
+            background: rgba(255, 255, 255, 0.98);
+            border-top: 1px solid var(--border);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: height 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+            z-index: -1;
+        }
+        /* nav 영역 어딘가에 마우스가 올라가면 하얀 배경판 패널이 열리고 서브메뉴 노출 */
+        @media (min-width: 769px) {
+            nav:hover::before {
+                height: 260px; /* 전체 메뉴가 들어갈 수 있는 고정 높이 */
+                opacity: 1;
+                visibility: visible;
+            }
+            nav:hover { background: #fff; } /* 호버 시 GNB 배경도 깔끔한 흰색으로 전환 */
+        }
+
+        .dropdown { 
+            position: absolute; top: 100%; left: 0; 
+            background: transparent; display: flex; flex-direction: column; align-items: flex-start; 
+            padding: 30px 0 0 0; opacity: 0; visibility: hidden; 
+            transition: all 0.3s ease; 
+            z-index: 10;
+        }
+        /* 기존에는 각 요소 호버 시 열리던 것을, 전체 nav 호버 시 일괄 열리도로 변경 */
+        @media (min-width: 769px) {
+            nav:hover .dropdown { 
+                opacity: 1; visibility: visible; 
+            }
+        }
+        .dropdown li { width: 100%; }
+        .dropdown li a { 
+            display: block; padding: 10px 0; color: var(--text-light); font-size: 0.95rem; 
+            transition: 0.2s; white-space: nowrap; text-align: left;
+        }
+        .dropdown li a:hover { color: var(--point); font-weight: 500; }
+
+        /* Hero Section (슬라이더 영역) */
+        .hero { 
+            height: 90vh; 
+            position: relative;
+            background: #000;
+            overflow: hidden;
+        }
+        .slide {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            text-align: center; color: #fff; 
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            z-index: 1;
+        }
+        .slide.active {
+            opacity: 1;
+            z-index: 2;
+        }
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.6));
+            z-index: 1;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        /* 좌우 컨트롤 버튼 */
+        .slider-control {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            color: #fff; width: 50px; height: 50px; border-radius: 50%;
+            font-size: 1.5rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: 0.3s; z-index: 10;
+        }
+        .slider-control:hover { background: rgba(255,255,255,0.3); }
+        .slider-prev { left: 40px; }
+        .slider-next { right: 40px; }
+        .hero-badge {
+            display: inline-block;
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            animation: fadeInDown 1s ease;
+        }
+        .hero h1 { font-size: 4.2rem; font-weight: 300; margin-bottom: 20px; letter-spacing: 5px; animation: fadeInUp 1s ease 0.2s both; text-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .hero p { font-size: 1.25rem; font-weight: 300; letter-spacing: 1px; opacity: 0.9; animation: fadeInUp 1s ease 0.4s both; }
+
+        @keyframes fadeInUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeInDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* 공통 Section 시스템 */
+        section { padding: 120px 50px; max-width: 1200px; margin: 0 auto; }
+        .sec-title { text-align: center; font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; font-weight: 600; }
+        .sec-desc { text-align: center; color: var(--text-light); margin-bottom: 60px; font-size: 1.1rem; word-break: keep-all; }
+
+        /* 전통 문살(창호) 그리드 기반 레이아웃 (스토리텔링 육훈) */
+        .grid-system {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px; /* 창살 느낌의 얇은 간격 */
+            background-color: var(--border);
+            border: 1px solid var(--border);
+        }
+        .grid-item {
+            background-color: var(--bg);
+            padding: 50px 40px;
+            transition: all 0.4s;
+            text-align: center;
+        }
+        .grid-item:hover {
+            background-color: #fff;
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+        .grid-num { font-family: 'Noto Serif KR', serif; font-size: 1.5rem; color: var(--point); margin-bottom: 15px; display: block; opacity: 0.7; }
+        .grid-title { font-size: 1.3rem; font-weight: 600; color: var(--primary); margin-bottom: 15px; }
+        .grid-text { font-size: 0.95rem; color: var(--text-light); line-height: 1.6; }
+
+        /* 통합 예약 시스템 (견적 및 신청 프로세스) */
+        .reservation-wrap { 
+            background: #fff; border: 1px solid var(--border); padding: 0; 
+            border-radius: 8px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.03); 
+        }
+        
+        /* 프로세스 바 */
+        .progress-bar {
+            display: flex;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+        }
+        .step {
+            flex: 1; text-align: center; padding: 20px 0; font-size: 0.95rem; color: var(--text-light);
+            position: relative; font-weight: 500;
+        }
+        .step.active { color: var(--primary); background: #fff; font-weight: 600; border-bottom: 2px solid var(--point); }
+        .step:not(:last-child)::after {
+            content: '>'; position: absolute; right: 0; top: 50%; transform: translateY(-50%); opacity: 0.3;
+        }
+
+        .form-inner { padding: 60px; }
+        
+        /* 예약 폼 스위치 토글 디자인 */
+        .radio-chips {
+            position: relative;
+            display: flex;
+            background: #f2f2f2;
+            border-radius: 50px;
+            padding: 6px;
+            margin-bottom: 40px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .radio-chips input[type="radio"] { display: none; }
+        .switch-selector {
+            position: absolute;
+            top: 6px; left: 6px;
+            width: calc(50% - 6px);
+            height: calc(100% - 12px);
+            background: var(--primary);
+            border-radius: 50px;
+            transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            z-index: 1;
+        }
+        .radio-chips input[id="type2"]:checked ~ .switch-selector { transform: translateX(0); }
+        .radio-chips input[id="type1"]:checked ~ .switch-selector { transform: translateX(100%); }
+        
+        .radio-chips label {
+            flex: 1; text-align: center; padding: 18px 10px; cursor: pointer; 
+            z-index: 2; color: #666; font-weight: 500; transition: color 0.3s;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            line-height: 1.4;
+        }
+        .radio-chips input[id="type2"]:checked ~ label[for="type2"],
+        .radio-chips input[id="type1"]:checked ~ label[for="type1"] {
+            color: #fff; font-weight: 600;
+        }
+        .mobile-br { display: none; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 40px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label { font-size: 0.9rem; font-weight: 500; color: var(--text-light); margin-bottom: 10px; }
+        
+        .form-control { 
+            width: 100%; box-sizing: border-box;
+            border: 1px solid var(--border); background: #fafafa; border-radius: 4px;
+            padding: 14px 18px; font-size: 1rem; font-family: inherit; color: var(--text-main); 
+            transition: 0.3s; 
+        }
+        .form-control:focus { outline: none; border-color: var(--point); background: #fff; box-shadow: 0 0 0 3px rgba(170, 139, 86, 0.1); }
+
+        .submit-btn { 
+            margin-top: 40px; width: 100%; background: var(--primary); color: #fff; border: none; 
+            padding: 20px; font-size: 1.1rem; font-weight: 500; cursor: pointer; 
+            transition: 0.3s; border-radius: 4px; font-family: inherit; letter-spacing: 1px; 
+        }
+        .submit-btn:hover { background: var(--point); }
+
+        .submit-btn:hover { background: var(--point); }
+
+        /* Training Program View Page */
+        #training-page {
+            display: none;
+            padding: 150px 20px 80px;
+            min-height: 80vh;
+            background: var(--bg);
+            animation: fadeIn 0.5s ease-out;
+        }
+        .tc-inner {
+            max-width: 1000px; margin: 0 auto;
+        }
+        .tc-images {
+            display: flex; flex-direction: column; gap: 40px; align-items: center; width: 100%;
+        }
+        .tc-images img {
+            max-width: 100%; height: auto; border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08); display: block;
+        }
+        
+        /* 반응형 이미지 개별 제어 */
+        @media (orientation: portrait) {
+            img.responsive-images-h { display: none !important; }
+            img.responsive-images-v { display: block !important; }
+        }
+        
+        /* 화면이 넓직한 형태(가로 폭이 넓음 - PC 등) */
+        @media (orientation: landscape) {
+            img.responsive-images-h { display: block !important; }
+            img.responsive-images-v { display: none !important; }
+        }
+        .tc-back-btn {
+            display: inline-block; padding: 15px 40px; margin-top: 60px;
+            background: var(--bg-dark); color: #fff; border: none; border-radius: 4px;
+            font-size: 1.1rem; cursor: pointer; transition: 0.3s;
+        }
+        .tc-back-btn:hover { background: var(--primary); }
+        
+        /* 퀵메뉴 - 연수/워크샵 신청 우측 고정 버튼 */
+        .quick-apply-btn {
+            position: fixed;
+            top: 50%;
+            right: 40px;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border: 3px solid #ab7a4e;
+            border-radius: 12px;
+            padding: 12px 20px 12px 14px;
+            text-decoration: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            opacity: 0.65; /* 기본 투명도 65% */
+        }
+        .quick-apply-btn:hover {
+            transform: translateY(-50%) translateX(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            background: #fafafa;
+            opacity: 1; /* 마우스 오버 시 100% 투명도(불투명) */
+        }
+        .quick-icon-box {
+            background: #ab7a4e;
+            border-radius: 10px;
+            width: 45px; height: 45px;
+            display: flex; justify-content: center; align-items: center;
+            margin-right: 15px;
+        }
+        .quick-icon-box svg { width: 24px; height: 24px; color: #fff; }
+        .quick-text-box { display: flex; flex-direction: column; margin-right: 25px; }
+        .quick-text-title { font-size: 1.15rem; font-weight: 800; color: #111; margin-bottom: 2px; }
+        .quick-text-sub { font-size: 0.9rem; color: #555; font-weight: 500; }
+        .quick-arrow svg { width: 24px; height: 24px; color: #ab7a4e; }
+        
+        @media (max-width: 1200px) {
+            .quick-apply-btn {
+                top: auto; bottom: 30px; right: 20px; transform: none;
+                padding: 10px 15px 10px 10px;
+            }
+            .quick-apply-btn:hover { transform: translateY(-5px); }
+            .quick-text-title { font-size: 1rem; }
+            .quick-icon-box { width: 40px; height: 40px; margin-right: 12px; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Footer */
+        footer { background: var(--bg-dark); color: rgba(255,255,255,0.6); font-size: 0.9rem; text-align: center; }
+        .footer-logo-wrap { padding: 50px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .footer-logo-wrap img { height: 50px; width: auto; object-fit: contain; filter: grayscale(1) invert(1) brightness(2); mix-blend-mode: screen; opacity: 0.8; }
+        
+        .footer-content-wrap { padding: 40px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .footer-links { margin-bottom: 25px; display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; }
+        .footer-links a { color: #eee; text-decoration: none; transition: 0.2s; font-size: 0.95rem; }
+        .footer-links a:hover { color: var(--point); }
+        .footer-info { line-height: 1.8; color: rgba(255,255,255,0.7); }
+        
+        .footer-copy-wrap { padding: 25px 20px; font-size: 0.85rem; color: rgba(255,255,255,0.5); }
+
+        /* 모바일 햄버거 메뉴 버튼 */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            z-index: 1002;
+        }
+        .hamburger span {
+            width: 25px;
+            height: 2px;
+            background-color: var(--primary);
+            transition: all 0.3s ease-in-out;
+        }
+
+        @media (max-width: 900px) {
+            .grid-system { grid-template-columns: repeat(2, 1fr); }
+            .form-grid { grid-template-columns: 1fr; gap: 20px; }
+            .mobile-br { display: block; }
+            .radio-chips label { padding: 12px 5px; font-size: 0.9rem; }
+        }
+        @media (max-width: 768px) {
+            .top-bar { display: none; }
+            nav { padding: 15px 20px; }
+            nav.scrolled { padding: 15px 20px; }
+            
+            /* 모바일 해상도에서 햄버거 메뉴 표시 */
+            .hamburger { display: flex; }
+            
+            /* 모바일 전체 화면 메뉴 영역 */
+            .menu { 
+                position: absolute; top: 100%; left: 0; width: 100%; 
+                flex-direction: column; gap: 0; background: #fff; 
+                box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+                display: none; border-top: 1px solid var(--border);
+            }
+            .menu.active { display: flex; }
+            
+            .menu-item { padding: 0; border-bottom: 1px solid var(--border); width: 100%; }
+            .menu-item > a { display: block; padding: 18px 20px; font-size: 1.1rem; }
+            .menu-item > a::after { display: none; } /* 밑줄 호버 삭제 */
+            
+            /* 모바일 드롭다운 아코디언 형태 초기화 */
+            .dropdown { 
+                position: static; transform: none; box-shadow: none; 
+                opacity: 1; visibility: visible; display: none; 
+                background: #f9f6f0; border: none; border-radius: 0; 
+                padding: 0; 
+            }
+            .menu-item.active-menu .dropdown { display: block; }
+            .dropdown li a { padding: 12px 20px 12px 30px; border-bottom: 1px dashed var(--border); }
+            .dropdown li:last-child a { border-bottom: none; }
+
+            .hero h1 { font-size: 2.5rem; }
+            section { padding: 80px 20px; }
+            .grid-system { grid-template-columns: 1fr; }
+            .form-inner { padding: 30px 20px; }
+            .footer-inner { flex-direction: column; }
+        }
+
+        /* 좌측 상단 숨겨진 관리자 페이지 진입 버튼 (이스터에그) */
+        .secret-admin-btn {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;  /* 클릭하기 넉넉한 너비 */
+            height: 80px; /* 클릭하기 넉넉한 높이 */
+            z-index: 9999;
+            cursor: default; /* 마우스 오버 시에도 손가락 모양으로 변하지 않게 하여 숨김 */
+            background-color: transparent; 
+        }
+
+        /* --- 커스텀 날짜 선택기 (Flatpickr) 디자인 --- */
+        .flatpickr-calendar {
+            width: 340px !important;
+            border-radius: 12px !important;
+            padding: 0 !important;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15) !important;
+            border: none !important;
+            overflow: hidden;
+            font-family: 'Pretendard', sans-serif !important;
+            background: #fff !important; /* 투명 배경이었던 요소에 색채우기 */
+            z-index: 9999 !important;
+        }
+        .fp-custom-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            position: relative;
+            background: #fff; /* 커스텀 헤더 영역 배경 채우기 */
+            z-index: 10;
+        }
+        .fp-custom-header .fp-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .fp-custom-header .fp-date-display {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #111;
+        }
+        .fp-custom-header .fp-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.4rem;
+            color: #999;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+        .flatpickr-months {
+            padding: 15px 10px 0 !important;
+            position: relative;
+        }
+        .flatpickr-months .flatpickr-month {
+            height: 40px !important;
+        }
+        .flatpickr-current-month {
+            font-size: 1.1rem !important;
+            font-weight: 600 !important;
+            padding-top: 5px !important;
+            text-align: left !important;
+            left: 15px !important;
+        }
+        .flatpickr-monthDropdown-months {
+            font-weight: 600 !important;
+            appearance: none; /* 드롭다운 화살표 숨김 */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background: transparent;
+            border: none;
+        }
+        .flatpickr-prev-month, .flatpickr-next-month {
+            top: 15px !important; /* 커스텀 헤더 아래 영역에서 위치를 잡음 */
+            padding: 5px !important;
+            height: 30px !important;
+            display: flex;
+            align-items: center;
+        }
+        .flatpickr-prev-month { right: 50px !important; left: auto !important; }
+        .flatpickr-next-month { right: 15px !important; }
+        .flatpickr-weekdays {
+            height: 40px !important;
+        }
+        span.flatpickr-weekday {
+            color: #888 !important;
+            font-weight: 500 !important;
+            font-size: 0.85rem !important;
+        }
+        .flatpickr-days {
+            width: 100% !important;
+            padding: 0 15px 10px !important;
+        }
+        .dayContainer {
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }
+        .flatpickr-day {
+            border-radius: 50% !important;
+            margin: 2px 0 !important;
+            font-weight: 500 !important;
+            color: #333 !important;
+            height: 38px !important;
+            line-height: 38px !important;
+        }
+        .flatpickr-day.today {
+            border-color: var(--primary) !important;
+            position: relative;
+        }
+        .flatpickr-day.today::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background-color: var(--primary);
+        }
+        .flatpickr-day.selected {
+            background: var(--primary) !important;
+            border-color: var(--primary) !important;
+            color: #fff !important;
+            font-weight: 600 !important;
+            box-shadow: 0 4px 10px rgba(59, 47, 42, 0.4) !important;
+        }
+        .fp-custom-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 24px;
+            background: #fdfdfd;
+            border-top: 1px solid #f0f0f0;
+        }
+        .fp-custom-footer .fp-btn-today {
+            color: var(--primary);
+            font-weight: 600;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .fp-custom-footer .fp-right-btns {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .fp-custom-footer .fp-btn-cancel {
+            color: #666;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .fp-custom-footer .fp-btn-apply {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+        .fp-custom-footer .fp-btn-apply:hover {
+            background: var(--bg-dark);
+        }
+
+        /* 뷰어 모달 팝업 스타일 (admin과 동일) */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .modal-content { background-color: #fefefe; padding: 30px; border-radius: 8px; width: 500px; max-width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .modal-header { font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; color: #2A2421; display: flex; justify-content: space-between; align-items: center; }
+        .modal-close { cursor: pointer; font-size: 1.5rem; color: #aaa; transition: 0.2s; }
+        .modal-close:hover { color: #333; }
+        
+        /* 모바일 반응형 컨텐츠 그리드 */
+        @media (max-width: 1024px) {
+            #homepage-content-grid { grid-template-columns: repeat(2, 1fr) !important; }
+        }
+        @media (max-width: 600px) {
+            #homepage-content-grid { grid-template-columns: 1fr !important; }
+            .modal-content { width: 95% !important; height: 95vh !important; }
+        }
+        /* ===== 반응형 이미지 (가로/세로 자동 전환) ===== */
+        /* 가로 화면(landscape, 768px 이상) → 가로 이미지 표시 / 세로 이미지 숨김 */
+        .responsive-images-h { display: block; }
+        .responsive-images-v { display: none; }
+
+        /* 세로 화면(portrait, 768px 미만) → 세로 이미지 표시 / 가로 이미지 숨김 */
+        @media (max-width: 768px) {
+            .responsive-images-h { display: none; }
+            .responsive-images-v { display: block; }
+        }
+
+        /* ===== 이미지 뷰어 페이지 스타일 (연수/안내/시설소개 공용) ===== */
+        #training-page,
+        #guide-page,
+        #facility-page {
+            display: none;
+            min-height: 100vh;
+            background: #f9f6f0;
+            padding: 80px 0 60px;
+        }
+
+        .tc-inner {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .tc-images {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin-bottom: 40px;
+        }
+
+        .tc-images img {
+            width: 100%;
+            display: block;
+        }
+
+        .tc-back-btn {
+            display: inline-block;
+            padding: 14px 50px;
+            background: #2A2421;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .tc-back-btn:hover {
+            background: #AA8B56;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 좌측 상단 보이지 않는 관리자 페이지 진입 버튼 -->
+    <a href="admin.html" class="secret-admin-btn" title=""></a>
+
+    <!-- 상단 안내 바 고정 -->
+    <div class="top-bar">
+        <span>최부자아카데미 문의 <strong>054-779-6982</strong></span>
+        <span>민족정신 선양회 <strong>054-774-0202</strong></span>
+    </div>
+
+    <!-- 네비게이션 (2Depth 구조 재편성) -->
+    <nav id="navbar">
+        <a href="#" class="logo"><img src="logo3.png" alt="경주 최부자댁" style="height: 55px; vertical-align: middle;"></a>
+        
+        <!-- 모바일 우측 햄버거 메뉴 버튼 -->
+        <div class="hamburger" id="hamburger-btn">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <ul class="menu" id="mobile-menu">
+            <li class="menu-item">
+                <a href="#">안내</a>
+                <ul class="dropdown" id="gnb-guide-menu">
+                    <!-- JS에서 동적 로드됨 -->
+                </ul>
+            </li>
+            <li class="menu-item">
+                <a href="#">시설소개</a>
+                <ul class="dropdown" id="gnb-facility-menu">
+                    <!-- JS에서 동적 로드됨 -->
+                </ul>
+            </li>
+            <li class="menu-item has-submenu">
+                <a href="#">연수.워크샵</a>
+                <ul class="dropdown" id="gnb-training-menu">
+                    <!-- JS에서 동적 로드됨 -->
+                </ul>
+            </li>
+            <li class="menu-item has-submenu">
+                <a href="javascript:void(0);" onclick="showContentsPage()">관련컨텐츠</a>
+                <ul class="dropdown" id="gnb-contents-menu">
+                    <!-- JS에서 동적 로드됨 -->
+                </ul>
+            </li>
+            <li class="menu-item">
+                <a href="#">고객센타</a>
+                <ul class="dropdown">
+                    <li><a href="#">공지사항</a></li>
+                    <li><a href="#">연락처안내</a></li>
+                    <li><a href="#">홈페이지이용약관</a></li>
+                    <li><a href="#">개인정보취급방침</a></li>
+                    <li><a href="#">게시물게재원칙</a></li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Hero 영역 (교촌마을 애니메이션 대체 슬라이더 영역) -->
+    <header class="hero" id="hero-slider">
+        <!-- 슬라이더 컨트롤 버튼 -->
+        <button class="slider-control slider-prev" onclick="changeSlide(-1)">&#10094;</button>
+        <button class="slider-control slider-next" onclick="changeSlide(1)">&#10095;</button>
+
+        <!-- 자바스크립트를 통해 localStorage에서 슬라이드를 불러와 동적으로 렌더링 할 컨테이너 -->
+        <div id="slider-container">
+            <!-- 자바스크립트 렌더링 영역 -->
+        </div>
+    </header>
+
+    <!-- 인터랙티브 스토리텔링 (육훈) -->
+    <section>
+        <h2 class="sec-title serif">가문을 지켜온 여섯 가지 가르침</h2>
+        <p class="sec-desc">수백 년의 세월 동안 이어져 내려온 최부자댁의 ‘육훈(六訓)’을 만나보세요.</p>
+        
+        <div class="grid-system">
+            <div class="grid-item">
+                <span class="grid-num">一.</span>
+                <h3 class="grid-title serif">과거를 보되 진사 이상 벼슬은 하지 말라</h3>
+                <p class="grid-text">학문을 닦되 권력의 탐욕에 물들지 않고, 올곧은 선비의 지조를 지키라는 뜻입니다.</p>
+            </div>
+            <div class="grid-item">
+                <span class="grid-num">二.</span>
+                <h3 class="grid-title serif">만석 이상의 재산은 사회에 환원하라</h3>
+                <p class="grid-text">부를 독점하지 않고 이웃과 나누며, 공동체의 번영을 함께 도모합니다.</p>
+            </div>
+            <div class="grid-item">
+                <span class="grid-num">三.</span>
+                <h3 class="grid-title serif">흉년기에는 땅을 늘리지 말라</h3>
+                <p class="grid-text">가난한 이들이 피눈물 흘리며 내놓은 땅을 취하여 부를 축적하지 않는 상생의 원칙입니다.</p>
+            </div>
+            <div class="grid-item">
+                <span class="grid-num">四.</span>
+                <h3 class="grid-title serif">과객을 후하게 대접하라</h3>
+                <p class="grid-text">찾아오는 손님에게 귀천을 묻지 않고 넉넉한 인심으로 베푸는 나눔의 미덕입니다.</p>
+            </div>
+            <div class="grid-item">
+                <span class="grid-num">五.</span>
+                <h3 class="grid-title serif">주변 100리 안에 굶어 죽는 사람이 없게 하라</h3>
+                <p class="grid-text">지역 사회의 굶주림을 외면하지 않는, 진정한 노블레스 오블리주의 실천입니다.</p>
+            </div>
+            <div class="grid-item">
+                <span class="grid-num">六.</span>
+                <h3 class="grid-title serif">시집 온 며느리들은 3년간 무명옷을 입어라</h3>
+                <p class="grid-text">근검절약을 몸소 실천하여 부유함 속에서도 사치하지 않는 태도를 기릅니다.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 통합 예약 시스템 (견적 및 신청 프로세스 UI 고도화) -->
+    <section id="reservation">
+        <h2 class="sec-title serif">통합 예약 및 대관 신청</h2>
+        <p class="sec-desc">교육관, 생활관을 연수.워크샵 목적의 단체는 온라인 신청서를 작성하고 상담을 받아 보세요.</p>
+        
+        <div class="reservation-wrap">
+            <!-- 시각화된 프로세스 바 -->
+            <div class="progress-bar">
+                <div class="step active">01. 정보 및 유형 선택</div>
+                <div class="step">02. 여석 확인 및 신청</div>
+                <div class="step">03. 관리자 승인 및 완료</div>
+            </div>
+
+            <div class="form-inner">
+                <form action="#" onsubmit="event.preventDefault(); alert('신청 프로세스가 다음 단계로 이동합니다 자동 SMS 알림 시스템이 동작합니다.');">
+                    
+                    <div class="form-group full" style="margin-bottom: 30px;">
+                        <label>신청 유형 선택</label>
+                        <div class="radio-chips">
+                            <input type="radio" id="type2" name="resv_type" checked>
+                            <input type="radio" id="type1" name="resv_type">
+                            <div class="switch-selector"></div>
+                            
+                            <label for="type2">워크샵·연수<br class="mobile-br"> 단체신청</label>
+                            <label for="type1">교육관 이용<br class="mobile-br"> 단체신청</label>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label>단체명 / 기업명 (개인은 신청 불가)</label>
+                            <input type="text" class="form-control" placeholder="예: (주)한국기업" required>
+                        </div>
+                        
+                        <!-- [숙박형] 체크인/아웃 -->
+                        <div class="form-group type-stay-field">
+                            <label>체크인 (이용 시작일)</label>
+                            <input type="date" class="form-control stay-required" required>
+                        </div>
+                        
+                        <div class="form-group type-stay-field">
+                            <label>체크아웃 (이용 종료일)</label>
+                            <input type="date" class="form-control stay-required" required>
+                        </div>
+
+                        <!-- [대관형] 이용일자, 시간 -->
+                        <div class="form-group type-edu-field" style="display: none;">
+                            <label>이용 일자</label>
+                            <input type="date" class="form-control edu-required">
+                        </div>
+                        <div class="form-group type-edu-field" style="display: none;">
+                            <label>이용 시간 및 총 사용 시간</label>
+                            <div style="display: flex; gap: 6px; align-items: center;">
+                                <input type="time" class="form-control edu-required" id="edu-start-time" placeholder="시작" style="text-align: center; padding: 14px 10px;">
+                                <span style="color: #bbb;">~</span>
+                                <input type="time" class="form-control edu-required" id="edu-end-time" placeholder="종료" style="text-align: center; padding: 14px 10px;">
+                                <span style="color: #bbb;">=</span>
+                                <input type="text" class="form-control" id="edu-total-time" placeholder="총 시간" readonly style="background: #fdfdfd; cursor: default; color: #555; text-align: center; padding: 14px 10px;">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>참여 총 인원</label>
+                            <input type="number" class="form-control" placeholder="예: 20" min="1" required>
+                        </div>
+
+                        <div class="form-group full">
+                            <label>추가 선택사항 (옵션)</label>
+                            <div id="dynamic-options-container" style="display: flex; flex-wrap: wrap; gap: 15px 20px; padding: 10px 0;">
+                                <!-- JS로 렌더링 -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>담당자 연락처 (자동 진행상황 알림 수신)</label>
+                            <input type="tel" class="form-control" placeholder="010-0000-0000 ('-' 포함 입력)" pattern="[0-9]{2,3}-[0-9]{3,4}-[0-9]{4}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>기타 문의/견적 요청사항</label>
+                            <input type="text" class="form-control" placeholder="추가적으로 필요하신 사항을 적어주세요.">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn serif">일정 및 여석 조회하기</button>
+                    <p style="text-align:center; font-size: 0.85rem; color: var(--text-light); margin-top: 15px;">※ 신청 완료 시 기재하신 연락처로 알림톡이 자동 발송됩니다.</p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div id="contents-view" class="page-view" style="display:none; padding: 40px 30px; min-height:100vh; background:#f4f6f9;">
+        <!-- 상단 헤더: 갯수 + 검색 -->
+        <div style="max-width:1400px; margin: 0 auto 24px auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div style="font-size:1rem; color:#555;">
+                전체 <strong id="pub-content-total" style="color:#AA8B56; font-size:1.15rem;">0</strong>개
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <input type="text" id="pub-content-search" placeholder="검색어 입력..." oninput="filterPublicContents(this.value)"
+                    style="padding:10px 16px; border:1px solid #ddd; border-radius:8px; font-size:0.95rem; width:240px; background:#fff; outline:none; transition:border 0.2s;"
+                    onfocus="this.style.borderColor='#AA8B56'" onblur="this.style.borderColor='#ddd'">
+            </div>
+        </div>
+        <div id="public-content-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 1400px; margin: 0 auto;">
+            <!-- JS 동적 렌더링 영역 -->
+        </div>
+    </div>
+
+    <!-- 연수프로그램 화면 (기본적으로 숨김) -->
+    <main id="training-page">
+        <!-- 퀵메뉴 신청버튼 부착 (위치: fixed) -->
+        <a href="javascript:void(0);" class="quick-apply-btn" onclick="goToReservationFromTraining()">
+            <div class="quick-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </div>
+            <div class="quick-text-box">
+                <span class="quick-text-title">연수·워크샵 신청</span>
+                <span class="quick-text-sub">기업 및 단체</span>
+            </div>
+            <div class="quick-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </div>
+        </a>
+
+        <div class="tc-inner">
+            <div class="tc-images" id="tc-images-container">
+                <!-- 이미지가 동적으로 여기에 출력됨 -->
+            </div>
+            <div style="text-align: center;">
+                <button class="tc-back-btn" onclick="hideTrainingProgram()">돌아가기</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 안내 화면 (기본적으로 숨김) -->
+    <main id="guide-page" style="display:none;">
+        <div class="tc-inner">
+            <div class="tc-images" id="gc-images-container">
+                <!-- 이미지가 동적으로 여기에 출력됨 -->
+            </div>
+            <div style="text-align: center;">
+                <button class="tc-back-btn" onclick="hideGuidePage()">돌아가기</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 시설소개 화면 (기본적으로 숨김) -->
+    <main id="facility-page" style="display:none;">
+        <div class="tc-inner">
+            <div class="tc-images" id="fc-images-container">
+                <!-- 이미지가 동적으로 여기에 출력됨 -->
+            </div>
+            <div style="text-align: center;">
+                <button class="tc-back-btn" onclick="hideFacilityPage()">돌아가기</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 관련컨텐츠 화면 (기본적으로 숨김) -->
+    <main id="contents-page" style="display:none; min-height:100vh; background:#f9f6f0; padding:80px 0 60px;">
+        <div style="max-width:1200px; margin:0 auto; padding:0 30px;">
+            <!-- 헤더 -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:40px;">
+                <div>
+                    <h2 style="font-family:'Noto Serif KR', serif; font-size:2rem; color:#2A2421; margin-bottom:8px;">관련 컨텐츠</h2>
+                    <p style="color:#888; font-size:0.95rem;">총 <span id="cp-total-count">0</span>개의 컨텐츠가 있습니다.</p>
+                </div>
+                <button class="tc-back-btn" onclick="hideContentsPage()" style="margin-top:0;">돌아가기</button>
+            </div>
+            <!-- 검색 -->
+            <div style="margin-bottom:30px;">
+                <input type="text" id="cp-search" placeholder="제목 또는 설명으로 검색..." oninput="filterContentsPage(this.value)"
+                    style="width:100%; max-width:500px; padding:14px 20px; border:1px solid #ddd; border-radius:30px; font-size:1rem; font-family:inherit; outline:none; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+            </div>
+            <!-- 컨텐츠 그리드 -->
+            <div id="cp-content-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:25px;">
+                <!-- JS로 렌더링 -->
+            </div>
+        </div>
+    </main>
+
+    <!-- 하단 푸터 영역 -->
+    <footer>
+        <div class="footer-logo-wrap">
+            <img src="logo3.png" alt="경주최부자민족정신선양회 로고">
+        </div>
+        <div class="footer-content-wrap">
+            <div class="footer-links">
+                <a href="#">홈페이지 이용약관</a>
+                <a href="#"><strong>개인정보 취급방침</strong></a>
+                <a href="#">게시물 게재원칙</a>
+                <a href="#">오시는 길</a>
+            </div>
+            <div class="footer-info">
+                사단법인 경주최부자 민족정신 선양회<br>
+                (38170) 경상북도 경주시 교촌안길 27-24 (교동) 전화 : 054-774-0202<br>
+                사업자번호 : 505-82-10445 &nbsp; 대표자 : 최 염
+            </div>
+        </div>
+        <div class="footer-copy-wrap">
+            COPYRIGHT @ 2026 www.choibuja.or.kr ALL RIGHTS RESERVED
+        </div>
+    </footer>
+    <!-- 하단 푸터 영역 끝 -->
+
+    <!-- 컨텐츠 상세 뷰어 모달 팝업 -->
+    <div id="viewer-modal" class="modal" style="background-color: rgba(0,0,0,0.85);">
+        <div class="modal-content" style="width: 80%; height: 90vh; display: flex; flex-direction: column; padding: 0; background: #fff; border-radius: 8px; overflow: hidden; max-height: none;">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; padding: 15px 25px; background: #2A2421; color: #fff; border-bottom: none; margin-bottom: 0;">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <span id="viewer-modal-title" style="font-weight: 600; font-size: 1.1rem; max-width: 500px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">컨텐츠 제목</span>
+                    <div style="display: flex; gap: 15px; font-size: 0.95rem; color: #ccc;">
+                        <span style="display: flex; align-items: center; gap: 5px;" title="조회수">👀 <span id="viewer-modal-view">0</span></span>
+                        <span style="display: flex; align-items: center; gap: 5px; color: #e74c3c;" title="좋아요수">♥ <span id="viewer-modal-heart">0</span></span>
+                    </div>
+                </div>
+                <span class="modal-close" onclick="closeViewerModal()" style="font-size: 1.8rem; cursor: pointer; color: #fff; font-weight: 300; margin-left: 15px;">&times;</span>
+            </div>
+            <div class="modal-body" style="flex: 1; padding: 0; overflow: hidden; background: #f4f6f9;">
+                <iframe id="viewer-iframe" src="" style="width: 100%; height: 100%; border: none;" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flatpickr JS 및 한국어 팩 -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/ko.js"></script>
+
+    <!-- 스크립트 기능들 (스크롤 헤더, 모바일 메뉴 제어, 슬라이더, 투명도 연동) -->
+    <script>
+        // 전역 설정값 (로컬 스토리지에서 투명도 읽기)
+        function initGlobalSettings() {
+            const savedOpacity = localStorage.getItem('gnbOpacity');
+            if (savedOpacity !== null) {
+                // 100분율을 0~1 사이의 소수점으로 변환 (예: 80% -> 0.8)
+                const opacityVal = parseInt(savedOpacity) / 100;
+                document.documentElement.style.setProperty('--gnb-bg-color', `rgba(249, 246, 240, ${opacityVal})`);
+                document.documentElement.style.setProperty('--gnb-scrolled-bg-color', `rgba(255, 255, 255, ${opacityVal})`);
+            }
+        }
+        initGlobalSettings(); // 페이지 로드 즉시 실행
+
+        // 모바일 햄버거 메뉴 및 아코디언 컨트롤
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuItems = document.querySelectorAll('.menu-item');
+
+        hamburgerBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('active');
+        });
+
+        // 모바일 하위 메뉴 아코디언 동작
+        menuItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                if(window.innerWidth <= 768 && item.querySelector('.dropdown')) {
+                    // 기존 활성화된 메뉴 닫기 (선택적)
+                    menuItems.forEach(i => { if(i !== item) i.classList.remove('active-menu'); });
+                    item.classList.toggle('active-menu');
+                }
+            });
+        });
+
+        // 상단 스크롤 효과
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+        });
+
+        // --- 메인 배너 슬라이더 동적 렌더링 및 동작 스크립트 --- //
+        let currentSlide = 0;
+        let slides = [];
+        let slideInterval;
+
+        function initSlider() {
+            const container = document.getElementById('slider-container');
+            const defaultSlides = [
+                { id: 1, url: 'https://images.unsplash.com/photo-1546874177-9e664107314e?auto=format&fit=crop&q=80&w=2000', title: '공존과 상생의 철학', badge: '9대 진사 · 12대 만석꾼', active: true },
+                { id: 2, url: 'https://images.unsplash.com/photo-1582650810484-9ba092eacdc0?auto=format&fit=crop&q=80&w=2000', title: '자연을 닮은 고택', badge: '전통의 숨결', active: true },
+                { id: 3, url: 'https://images.unsplash.com/photo-1533055640609-24b498dfd74c?auto=format&fit=crop&q=80&w=2000', title: '편안한 쉼, 최부자댁', badge: '머무름의 미학', active: false }
+            ];
+
+            let slideData = JSON.parse(localStorage.getItem('mainSlides')) || defaultSlides;
+            
+            // "노출 상태"가 활성화된 이미지들만 필터링
+            slideData = slideData.filter(slide => slide.active);
+
+            // 데이터가 아무것도 없을 경우를 대비한 기본 이미지
+            if(slideData.length === 0) {
+                slideData = [defaultSlides[0]];
+            }
+
+            container.innerHTML = ''; // 초기화
+            slideData.forEach((slide, index) => {
+                const div = document.createElement('div');
+                div.className = `slide ${index === 0 ? 'active' : ''}`;
+                div.style.backgroundImage = `url('${slide.url}')`;
+                div.innerHTML = `
+                    <div class="hero-content">
+                        ${slide.badge ? `<span class="hero-badge">${slide.badge}</span>` : ''}
+                        <h1 class="serif">${slide.title}</h1>
+                        <p>${slide.desc || '시대를 꿰뚫는 노블레스 오블리주, 경주 최부자의 정신을 경험하십시오.'}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            // 렌더링된 요소 재탐색
+            slides = document.querySelectorAll('.slide');
+            currentSlide = 0;
+            startSlider();
+        }
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if(i === index) slide.classList.add('active');
+            });
+            currentSlide = index;
+        }
+
+        function nextSlide() {
+            let next = (currentSlide + 1) % slides.length;
+            showSlide(next);
+        }
+
+        function changeSlide(direction) {
+            clearInterval(slideInterval); // 수동 조작 시 자동 멈춤 후 재시작
+            let next = (currentSlide + direction + slides.length) % slides.length;
+            showSlide(next);
+            startSlider();
+        }
+
+        function startSlider() {
+            if(slideInterval) clearInterval(slideInterval);
+            if(slides.length > 1) {
+                // admin에서 지정한 시간(초 단위)을 ms 단위로 연동, 없으면 기본값 2초
+                const savedTime = localStorage.getItem('sliderIntervalTime');
+                let intervalTime = 2000;
+                if(savedTime !== null && !isNaN(parseFloat(savedTime))) {
+                    intervalTime = parseFloat(savedTime) * 1000; // parseInt -> parseFloat 로 변경하여 소수점 허용
+                }
+                slideInterval = setInterval(nextSlide, intervalTime);
+            }
+        }
+
+        initSlider();
+
+        // --- 신청 유형(숙박/대관)에 따른 입력 항목 토글 ---
+        const resvTypeRadios = document.querySelectorAll('input[name="resv_type"]');
+        const stayFields = document.querySelectorAll('.type-stay-field');
+        const eduFields = document.querySelectorAll('.type-edu-field');
+        const stayInputs = document.querySelectorAll('.stay-required');
+        const eduInputs = document.querySelectorAll('.edu-required');
+
+        resvTypeRadios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                const isStay = document.getElementById('type2').checked; // 워크샵·연수(stay) 선택 여부
+                
+                stayFields.forEach(f => f.style.display = isStay ? 'block' : 'none');
+                eduFields.forEach(f => f.style.display = isStay ? 'none' : 'block');
+                
+                stayInputs.forEach(inp => isStay ? inp.setAttribute('required', 'true') : inp.removeAttribute('required'));
+                eduInputs.forEach(inp => !isStay ? inp.setAttribute('required', 'true') : inp.removeAttribute('required'));
+            });
+        });
+
+        const startTimeInput = document.getElementById('edu-start-time');
+        const endTimeInput = document.getElementById('edu-end-time');
+        const totalTimeInput = document.getElementById('edu-total-time');
+        
+        function calcTotalTime() {
+            if(startTimeInput.value && endTimeInput.value) {
+                const start = startTimeInput.value.split(':');
+                const end = endTimeInput.value.split(':');
+                const startMin = parseInt(start[0]) * 60 + parseInt(start[1]);
+                let endMin = parseInt(end[0]) * 60 + parseInt(end[1]);
+                if(endMin < startMin) endMin += 24 * 60; // 다음날로 넘어갈 경우 교정
+                
+                const diff = endMin - startMin;
+                const hours = Math.floor(diff / 60);
+                const mins = diff % 60;
+                
+                let resultStr = "";
+                if(hours > 0) resultStr += `${hours}시간 `;
+                if(mins > 0) resultStr += `${mins}분`;
+                
+                totalTimeInput.value = resultStr.trim();
+            } else {
+                totalTimeInput.value = '';
+            }
+        }
+
+        // --- Flatpickr (커스텀 달력 UI) 초기화 ---
+        const dateInputs = document.querySelectorAll('input[type="date"]');
+        dateInputs.forEach(input => {
+            // HTML5 기본 달력 대신 텍스트로 전환 후 플러그인 연결
+            input.type = 'text'; 
+            input.placeholder = "날짜 선택";
+            input.style.backgroundColor = "#fff";
+            input.style.cursor = "pointer";
+            
+            flatpickr(input, {
+                locale: "ko",
+                dateFormat: "Y-m-d",
+                disableMobile: "true",
+                monthSelectorType: "static",
+                onChange: function(selectedDates, dateStr, instance) {
+                    // 상단 헤더 텍스트 갱신
+                    if (selectedDates.length > 0 && instance.customDisplayLabel) {
+                        const date = selectedDates[0];
+                        const year = date.getFullYear();
+                        const month = date.getMonth() + 1;
+                        const day = date.getDate();
+                        instance.customDisplayLabel.innerText = `${year}년 ${month}월 ${day}일`;
+                    }
+                },
+                onReady: function(selectedDates, dateStr, instance) {
+                    // 1) 상단 커스텀 헤더 생성
+                    const header = document.createElement("div");
+                    header.className = "fp-custom-header";
+                    
+                    const label = document.createElement("div");
+                    label.className = "fp-label";
+                    label.innerText = "날짜 선택";
+                    
+                    const display = document.createElement("div");
+                    display.className = "fp-date-display";
+                    display.innerText = "날짜를 선택하세요";
+                    instance.customDisplayLabel = display; // 참조 저장
+                    
+                    const closeBtn = document.createElement("button");
+                    closeBtn.className = "fp-close";
+                    closeBtn.innerHTML = "&times;";
+                    closeBtn.type = "button";
+                    closeBtn.onclick = () => instance.close();
+                    
+                    header.appendChild(label);
+                    header.appendChild(display);
+                    header.appendChild(closeBtn);
+                    
+                    instance.calendarContainer.prepend(header);
+                    
+                    // 2) 하단 커스텀 푸터 생성
+                    const footer = document.createElement("div");
+                    footer.className = "fp-custom-footer";
+                    
+                    const todayBtn = document.createElement("button");
+                    todayBtn.className = "fp-btn-today";
+                    todayBtn.type = "button";
+                    todayBtn.innerText = "오늘";
+                    todayBtn.onclick = () => {
+                        instance.setDate(new Date());
+                        // 오늘 날짜로 헤더 갱신 트리거
+                        const date = new Date();
+                        instance.customDisplayLabel.innerText = `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
+                    };
+                    
+                    const rightBox = document.createElement("div");
+                    rightBox.className = "fp-right-btns";
+                    
+                    const cancelBtn = document.createElement("button");
+                    cancelBtn.className = "fp-btn-cancel";
+                    cancelBtn.type = "button";
+                    cancelBtn.innerText = "취소";
+                    cancelBtn.onclick = () => {
+                        instance.clear();
+                        instance.customDisplayLabel.innerText = "날짜를 선택하세요";
+                        instance.close();
+                    };
+                    
+                    const applyBtn = document.createElement("button");
+                    applyBtn.className = "fp-btn-apply";
+                    applyBtn.type = "button";
+                    applyBtn.innerText = "적용";
+                    applyBtn.onclick = () => instance.close();
+                    
+                    rightBox.appendChild(cancelBtn);
+                    rightBox.appendChild(applyBtn);
+                    
+                    footer.appendChild(todayBtn);
+                    footer.appendChild(rightBox);
+                    
+                    instance.calendarContainer.appendChild(footer);
+                }
+            });
+        });
+
+        // --- Flatpickr (시간 선택기 UI) 초기화 ---
+        const timeInputs = document.querySelectorAll('input[type="time"]');
+        timeInputs.forEach(input => {
+            input.type = 'text'; 
+            input.style.backgroundColor = "#fff";
+            input.style.cursor = "pointer";
+            
+            flatpickr(input, {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: "H:i",
+                time_24hr: true,
+                disableMobile: "true",
+                onChange: calcTotalTime
+            });
+        });
+
+        // --- 추가 선택사항 동적 렌더링 ---
+        const optContainer = document.getElementById('dynamic-options-container');
+        if(optContainer) {
+            try {
+                let resvOptions = JSON.parse(localStorage.getItem('resvOptions'));
+                if (!resvOptions || !Array.isArray(resvOptions)) {
+                    resvOptions = [
+                        { text: '명찰준비', active: true },
+                        { text: '다과세트', active: true },
+                        { text: '팝업베너', active: true },
+                        { text: '현수막', active: true },
+                        { text: '과객체험', active: true },
+                        { text: '식당준비', active: true },
+                        { text: '청렴정신', active: true }
+                    ];
+                    localStorage.setItem('resvOptions', JSON.stringify(resvOptions));
+                }
+                resvOptions.filter(opt => opt.active).forEach(opt => {
+                    const label = document.createElement('label');
+                    label.style.cssText = "display: flex; align-items: center; cursor: pointer; color: var(--text-main); font-size: 0.95rem;";
+                    label.innerHTML = `<input type="checkbox" style="width: 18px; height: 18px; margin-right: 8px; accent-color: var(--primary);" value="${opt.text}"> ${opt.text}`;
+                    optContainer.appendChild(label);
+                });
+            } catch(e) {
+                console.error('옵션 렌더링 오류', e);
+            }
+        }
+
+        // --- 컨텐츠 시스템 동적 렌더링 및 뷰어 --- //
+        let contentData = [];
+        try {
+            contentData = JSON.parse(localStorage.getItem('contents')) || [];
+        } catch(e) { /* ignore */ }
+
+        function renderContents() {
+            const grid = document.getElementById('homepage-content-grid');
+            if(!grid) return;
+            grid.innerHTML = '';
+            
+            if(contentData.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #999; padding: 40px;">등록된 컨텐츠가 없습니다.</p>';
+                return;
+            }
+
+            contentData.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.style.cssText = 'background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); cursor: pointer; transition: 0.2s; border: 1px solid #ebebeb; position: relative; display: flex; flex-direction: column;';
+                card.onmouseover = () => { card.style.transform = 'translateY(-5px)'; card.style.boxShadow = '0 8px 25px rgba(0,0,0,0.1)'; };
+                card.onmouseout = () => { card.style.transform = 'none'; card.style.boxShadow = '0 4px 15px rgba(0,0,0,0.05)'; };
+                card.onclick = () => openViewerModal(idx);
+                
+                card.innerHTML = `
+                    <div style="width: 100%; aspect-ratio: 4/3; background: #eee; overflow: hidden; border-bottom: 1px solid #ebebeb; position: relative;">
+                        <img src="${item.img || ''}" style="width: 100%; height: 100%; object-fit: cover; display: ${item.img ? 'block' : 'none'};">
+                    </div>
+                    <div style="padding: 15px; flex: 1; display: flex; flex-direction: column;">
+                        <h4 style="margin: 0 0 10px 0; font-size: 1.1rem; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.title}</h4>
+                        <p style="margin: 0 0 15px 0; font-size: 0.85rem; color: #666; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.5em; line-height: 1.25em; flex: 1;">${item.desc}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #999; border-top: 1px dashed #eee; padding-top: 10px;">
+                            <div style="display: flex; gap: 15px;">
+                                <span style="display: flex; align-items: center; gap: 5px;">👀 ${item.view || 0}</span>
+                                <span style="display: flex; align-items: center; gap: 5px; color: #e74c3c;">♥ <span id="homepage-heart-count-${idx}">${item.heart || 0}</span></span>
+                            </div>
+                            <button id="homepage-heart-btn-${idx}" onclick="event.stopPropagation(); addHeartHome(${idx})" style="background: ${item.isLiked ? '#ff6b6b' : 'none'}; border: 1px solid #ff6b6b; color: ${item.isLiked ? '#fff' : '#ff6b6b'}; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 3px; transition: 0.2s;" onmouseover="if(!contentData[${idx}].isLiked){this.style.background='#ff6b6b'; this.style.color='#fff';}" onmouseout="if(!contentData[${idx}].isLiked){this.style.background='none'; this.style.color='#ff6b6b';}">
+                                ${item.isLiked ? '♥ 취소' : '♥ +1'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function addHeartHome(index) {
+            const item = contentData[index];
+            if (item.isLiked) {
+                item.heart = Math.max(0, (item.heart || 0) - 1);
+                item.isLiked = false;
+            } else {
+                item.heart = (item.heart || 0) + 1;
+                item.isLiked = true;
+            }
+            
+            localStorage.setItem('contents', JSON.stringify(contentData));
+            
+            document.getElementById('homepage-heart-count-' + index).innerText = item.heart;
+            const btn = document.getElementById('homepage-heart-btn-' + index);
+            if (item.isLiked) {
+                btn.innerHTML = '♥ 취소';
+                btn.style.background = '#ff6b6b';
+                btn.style.color = '#fff';
+            } else {
+                btn.innerHTML = '♥ +1';
+                btn.style.background = 'none';
+                btn.style.color = '#ff6b6b';
+            }
+        }
+
+        // --- 관련컨텐츠 공개 페이지용 카드 렌더링 (수정 버튼 제외) --- //
+        function renderPublicContents(filterText = '') {
+            const grid = document.getElementById('public-content-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            let filtered = contentData || [];
+            if (filterText.trim()) {
+                const kw = filterText.toLowerCase();
+                filtered = filtered.filter(c => (c.title || '').toLowerCase().includes(kw) || (c.desc || '').toLowerCase().includes(kw));
+            }
+            const totalEl = document.getElementById('pub-content-total');
+            if (totalEl) totalEl.innerText = filtered.length;
+            if (filtered.length === 0) {
+                grid.innerHTML = '<p style="color:#999; text-align:center; padding:60px 0; grid-column:1/-1;">검색 결과가 없습니다.</p>';
+                return;
+            }
+            filtered.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.style.cssText = 'background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); cursor: pointer; transition: 0.2s; border: 1px solid #ebebeb; position: relative;';
+                card.onmouseover = () => { card.style.transform = 'translateY(-5px)'; card.style.boxShadow = '0 8px 25px rgba(0,0,0,0.1)'; };
+                card.onmouseout = () => { card.style.transform = 'none'; card.style.boxShadow = '0 4px 15px rgba(0,0,0,0.05)'; };
+                const realIdx = contentData.indexOf(item);
+                card.onclick = () => openViewerModal(realIdx);
+                card.innerHTML = `
+                    <div style="width: 100%; aspect-ratio: 4/3; background: #eee; overflow: hidden; border-bottom: 1px solid #ebebeb; position: relative;">
+                        <img src="${item.img || ''}" style="width: 100%; height: 100%; object-fit: cover; display: ${item.img ? 'block' : 'none'};">
+                    </div>
+                    <div style="padding: 15px;">
+                        <h4 style="margin: 0 0 10px 0; font-size: 1.1rem; color: #2A2421; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.title}</h4>
+                        <p style="margin: 0 0 15px 0; font-size: 0.85rem; color: #666; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.5em; line-height: 1.25em;">${item.desc || ''}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #999; border-top: 1px dashed #eee; padding-top: 10px;">
+                            <div style="display: flex; gap: 15px;">
+                                <span style="display: flex; align-items: center; gap: 5px;">👀 ${item.view || 0}</span>
+                                <span style="display: flex; align-items: center; gap: 5px; color: #e74c3c;">♥ <span id="pub-heart-count-${idx}">${item.heart || 0}</span></span>
+                            </div>
+                            <button id="pub-heart-btn-${idx}" onclick="event.stopPropagation(); addHeart(${idx}); document.getElementById('pub-heart-count-${idx}').innerText = contentData[${idx}].heart || 0;" style="background: ${item.isLiked ? '#ff6b6b' : 'none'}; border: 1px solid #ff6b6b; color: ${item.isLiked ? '#fff' : '#ff6b6b'}; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
+                                ${item.isLiked ? '♥ 취소' : '♥ +1'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterPublicContents(keyword) {
+            renderPublicContents(keyword || '');
+        }
+
+        function getEmbedUrl(url) {
+            let safeUrl = url.trim();
+            if(!safeUrl.startsWith('http://') && !safeUrl.startsWith('https://')) {
+                safeUrl = 'https://' + safeUrl;
+            }
+            const ytRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=|shorts\/)|youtu\.be\/)([^"&?\/\s]{11})/i;
+            const match = safeUrl.match(ytRegex);
+            if (match && match[1]) {
+                return 'https://www.youtube.com/embed/' + match[1];
+            }
+            return safeUrl;
+        }
+
+        function openViewerModal(index) {
+            const item = contentData[index];
+            document.getElementById('viewer-modal-title').innerText = item.title;
+            document.getElementById('viewer-modal-view').innerText = item.view || 0;
+            document.getElementById('viewer-modal-heart').innerText = item.heart || 0;
+            
+            const iframe = document.getElementById('viewer-iframe');
+            if (item.url) {
+                iframe.src = getEmbedUrl(item.url);
+                
+                // 유튜브 플레이어는 기본 referrer 속성값 또는 allow 권한이 필요함
+                if (iframe.src.includes('youtube.com/embed/')) {
+                    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+                } else {
+                    iframe.setAttribute('referrerpolicy', 'no-referrer');
+                    iframe.removeAttribute('allow');
+                }
+                
+                iframe.removeAttribute('srcdoc');
+            } else {
+                iframe.removeAttribute('src');
+                iframe.srcdoc = `
+                    <div style="display:flex; justify-content:center; align-items:center; height:100%; font-family:sans-serif; background:#f4f6f9; color:#888; flex-direction:column; gap:10px;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                        <span style="font-size:1.1rem; font-weight:500;">연결된 대상 URL 주소가 없습니다.</span>
+                    </div>
+                `;
+            }
+            document.getElementById('viewer-modal').style.display = 'flex';
+        }
+
+        function closeViewerModal() {
+            document.getElementById('viewer-iframe').src = '';
+            document.getElementById('viewer-iframe').removeAttribute('srcdoc');
+            document.getElementById('viewer-modal').style.display = 'none';
+            
+            // X 버튼(모달 닫기) 클릭 시 메인 컨텐츠 리스트 영역으로 부드럽게 화면 이동
+            const contentsSection = document.getElementById('contents');
+            if (contentsSection) {
+                contentsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // --- GNB 연수프로그램 서브메뉴 연동 로직 --- //
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // [0] 블록 스코프 처리를 위한 안전한 렌더링
+            {
+                const dropdown = document.getElementById('gnb-training-menu');
+                if(dropdown) {
+                    let trainingPrograms = [];
+                    try { trainingPrograms = JSON.parse(localStorage.getItem('trainingPrograms')) || []; } catch(e) {}
+                    window.trainingProgramsData = trainingPrograms;
+                    if(trainingPrograms.length > 0) {
+                        dropdown.innerHTML = '';
+                        trainingPrograms.forEach((prog, index) => {
+                            const li = document.createElement('li');
+                            li.innerHTML = '<a href="javascript:void(0);" onclick="showTrainingProgram(' + index + ')">' + (prog.title || '새 프로그램') + '</a>';
+                            dropdown.appendChild(li);
+                        });
+                    } else { dropdown.innerHTML = '<li><a href="#">등록된 프로그램이 없습니다</a></li>'; }
+                }
+            }
+            {
+                const dropdown = document.getElementById('gnb-guide-menu');
+                if(dropdown) {
+                    let guidePrograms = [];
+                    try { guidePrograms = JSON.parse(localStorage.getItem('guidePrograms')) || []; } catch(e) {}
+                    window.guideProgramsData = guidePrograms;
+                    if(guidePrograms.length > 0) {
+                        dropdown.innerHTML = '';
+                        guidePrograms.forEach((prog, index) => {
+                            const li = document.createElement('li');
+                            li.innerHTML = '<a href="javascript:void(0);" onclick="showGuideProgram(' + index + ')">' + (prog.title || '새 프로그램') + '</a>';
+                            dropdown.appendChild(li);
+                        });
+                    } else { dropdown.innerHTML = '<li><a href="#">등록된 프로그램이 없습니다</a></li>'; }
+                }
+            }
+            {
+                const dropdown = document.getElementById('gnb-facility-menu');
+                if(dropdown) {
+                    let facilityPrograms = [];
+                    try { facilityPrograms = JSON.parse(localStorage.getItem('facilityPrograms')) || []; } catch(e) {}
+                    window.facilityProgramsData = facilityPrograms;
+                    if(facilityPrograms.length > 0) {
+                        dropdown.innerHTML = '';
+                        facilityPrograms.forEach((prog, index) => {
+                            const li = document.createElement('li');
+                            li.innerHTML = '<a href="javascript:void(0);" onclick="showFacilityProgram(' + index + ')">' + (prog.title || '새 프로그램') + '</a>';
+                            dropdown.appendChild(li);
+                        });
+                    } else { dropdown.innerHTML = '<li><a href="#">등록된 프로그램이 없습니다</a></li>'; }
+                }
+            }
+// [2] 관련컨텐츠 TOP 5 렌더링 (조회수 기준 내림차순 정렬 후 상위 5개)
+            const contentsDropdown = document.getElementById('gnb-contents-menu');
+            if (contentsDropdown && contentData && contentData.length > 0) {
+                // sort 사용 시 원본 배열이 변형되지 않도록 복사본 사용
+                const topContents = [...contentData]
+                                    .map((item, id) => ({ item, orgId: id }))
+                                    .sort((a, b) => (parseInt(b.item.view) || 0) - (parseInt(a.item.view) || 0))
+                                    .slice(0, 5);
+                
+                contentsDropdown.innerHTML = '';
+                topContents.forEach(entry => {
+                    let shortTitle = entry.item.title || '';
+                    if (shortTitle.length > 6) {
+                        shortTitle = shortTitle.substring(0, 6) + '...';
+                    }
+                    
+                    const li = document.createElement('li');
+                    li.innerHTML = `<a href="javascript:void(0);" onclick="openViewerModal(${entry.orgId})">${shortTitle}</a>`;
+                    contentsDropdown.appendChild(li);
+                });
+            } else if (contentsDropdown) {
+                contentsDropdown.innerHTML = '<li><a href="#">등록된 컨텐츠가 없습니다</a></li>';
+            }
+        });
+
+        // --- 연수프로그램 전용 페이지로 화면 전환 --- //
+        function showTrainingProgram(index) {
+            const prog = window.trainingProgramsData[index];
+            if(!prog) return;
+            
+            const imgContainer = document.getElementById('tc-images-container');
+            imgContainer.innerHTML = '';
+            
+            // 각 이미지의 순번(Index)끼리 비교하여 빈자리가 있는 방향의 이미지는 고정 노출(하이브리드 모드)
+            let imagesArr = prog.images || [];
+            if (imagesArr.length === 0 && prog.imgUrl) {
+                imagesArr = [prog.imgUrl];
+            }
+            let imagesVertArr = prog.imagesVertical || [];
+            
+            const maxLen = Math.max(imagesArr.length, imagesVertArr.length);
+            let hasAnyImage = false;
+            
+            for(let i=0; i<maxLen; i++) {
+                const hUrl = (imagesArr[i] || '').trim();
+                const vUrl = (imagesVertArr[i] || '').trim();
+                
+                if (hUrl && vUrl) {
+                    // 둘 다 값이 있는 페어(Pair)일 경우에만 미디어쿼리에 의해 상호 변환됨
+                    imgContainer.innerHTML += `<img src="${hUrl}" class="responsive-images-h" style="width: 100%;">`;
+                    imgContainer.innerHTML += `<img src="${vUrl}" class="responsive-images-v" style="width: 100%;">`;
+                    hasAnyImage = true;
+                } else if (hUrl) {
+                    // 가로 이미지만 입력된 짝일 경우 환경 불문 고정 노출
+                    imgContainer.innerHTML += `<img src="${hUrl}" style="width: 100%;">`;
+                    hasAnyImage = true;
+                } else if (vUrl) {
+                    // 세로 이미지만 입력된 짝일 경우 환경 불문 고정 노출
+                    imgContainer.innerHTML += `<img src="${vUrl}" style="width: 100%;">`;
+                    hasAnyImage = true;
+                }
+            }
+            
+            if (!hasAnyImage) {
+                imgContainer.innerHTML = '<p style="color:#999; padding: 40px 0; text-align:center;">등록된 상세 이미지가 없습니다.</p>';
+            }
+            
+            // 1. 기존 메인화면 콘텐츠 숨기기
+            document.querySelectorAll('header.hero, section').forEach(el => el.style.display = 'none');
+            
+            // 2. 연수프로그램 페이지 보이기
+            const pageView = document.getElementById('training-page');
+            pageView.style.display = 'block';
+            
+            // 3. 페이지 상단으로 이동
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // (선택) 모바일 메뉴가 열려있다면 닫기
+            document.getElementById('mobile-menu').classList.remove('active');
+        }
+
+        
+
+function showGuideProgram(index) {
+            const prog = window.guideProgramsData[index];
+            if(!prog) return;
+            
+            const imgContainer = document.getElementById('gc-images-container');
+            imgContainer.innerHTML = '';
+            
+            // 각 이미지의 순번(Index)끼리 비교하여 빈자리가 있는 방향의 이미지는 고정 노출(하이브리드 모드)
+            let imagesArr = prog.images || [];
+            if (imagesArr.length === 0 && prog.imgUrl) {
+                imagesArr = [prog.imgUrl];
+            }
+            let imagesVertArr = prog.imagesVertical || [];
+            
+            const maxLen = Math.max(imagesArr.length, imagesVertArr.length);
+            let hasAnyImage = false;
+            
+            for(let i=0; i<maxLen; i++) {
+                const hUrl = (imagesArr[i] || '').trim();
+                const vUrl = (imagesVertArr[i] || '').trim();
+                
+                if (hUrl && vUrl) {
+                    // 둘 다 값이 있는 페어(Pair)일 경우에만 미디어쿼리에 의해 상호 변환됨
+                    imgContainer.innerHTML += `<img src="${hUrl}" class="responsive-images-h" style="width: 100%;">`;
+                    imgContainer.innerHTML += `<img src="${vUrl}" class="responsive-images-v" style="width: 100%;">`;
+                    hasAnyImage = true;
+                } else if (hUrl) {
+                    // 가로 이미지만 입력된 짝일 경우 환경 불문 고정 노출
+                    imgContainer.innerHTML += `<img src="${hUrl}" style="width: 100%;">`;
+                    hasAnyImage = true;
+                } else if (vUrl) {
+                    // 세로 이미지만 입력된 짝일 경우 환경 불문 고정 노출
+                    imgContainer.innerHTML += `<img src="${vUrl}" style="width: 100%;">`;
+                    hasAnyImage = true;
+                }
+            }
+            
+            if (!hasAnyImage) {
+                imgContainer.innerHTML = '<p style="color:#999; padding: 40px 0; text-align:center;">등록된 상세 이미지가 없습니다.</p>';
+            }
+            
+            // 1. 기존 메인화면 콘텐츠 숨기기
+            document.querySelectorAll('header.hero, section').forEach(el => el.style.display = 'none');
+            
+            // 2. 안내 페이지 보이기
+            const pageView = document.getElementById('guide-page');
+            pageView.style.display = 'block';
+            
+            // 3. 페이지 상단으로 이동
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // (선택) 모바일 메뉴가 열려있다면 닫기
+            document.getElementById('mobile-menu').classList.remove('active');
+        }
+
+        
+
+function showFacilityProgram(index) {
+            const prog = window.facilityProgramsData[index];
+            if(!prog) return;
+            
+            const imgContainer = document.getElementById('fc-images-container');
+            imgContainer.innerHTML = '';
+            
+            // 각 이미지의 순번(Index)끼리 비교하여 빈자리가 있는 방향의 이미지는 고정 노출(하이브리드 모드)
+            let imagesArr = prog.images || [];
+            if (imagesArr.length === 0 && prog.imgUrl) {
+                imagesArr = [prog.imgUrl];
+            }
+            let imagesVertArr = prog.imagesVertical || [];
+            
+            const maxLen = Math.max(imagesArr.length, imagesVertArr.length);
+            let hasAnyImage = false;
+            
+            for(let i=0; i<maxLen; i++) {
+                const hUrl = (imagesArr[i] || '').trim();
+                const vUrl = (imagesVertArr[i] || '').trim();
+                
+                if (hUrl && vUrl) {
+                    // 둘 다 값이 있는 페어(Pair)일 경우에만 미디어쿼리에 의해 상호 변환됨
+                    imgContainer.innerHTML += `<img src="${hUrl}" class="responsive-images-h" style="width: 100%;">`;
+                    imgContainer.innerHTML += `<img src="${vUrl}" class="responsive-images-v" style="width: 100%;">`;
+                    hasAnyImage = true;
+                } else if (hUrl) {
+                    // 가로 이미지만 입력된 짝일 경우 환경 불문 고정 노출
+                    imgContainer.innerHTML += `<img src="${hUrl}" style="width: 100%;">`;
+                    hasAnyImage = true;
+                } else if (vUrl) {
+                    // 세로 이미지만 입력된 짝일 경우 환경 불문 고정 노출
+                    imgContainer.innerHTML += `<img src="${vUrl}" style="width: 100%;">`;
+                    hasAnyImage = true;
+                }
+            }
+            
+            if (!hasAnyImage) {
+                imgContainer.innerHTML = '<p style="color:#999; padding: 40px 0; text-align:center;">등록된 상세 이미지가 없습니다.</p>';
+            }
+            
+            // 1. 기존 메인화면 콘텐츠 숨기기
+            document.querySelectorAll('header.hero, section').forEach(el => el.style.display = 'none');
+            
+            // 2. 시설소개 페이지 보이기
+            const pageView = document.getElementById('facility-page');
+            pageView.style.display = 'block';
+            
+            // 3. 페이지 상단으로 이동
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // (선택) 모바일 메뉴가 열려있다면 닫기
+            document.getElementById('mobile-menu').classList.remove('active');
+        }
+
+        function hideTrainingProgram() {
+            // 1. 연수프로그램 페이지 숨기기
+            const pageView = document.getElementById('training-page');
+            pageView.style.display = 'none';
+            
+            // 2. 기존 메인화면 콘텐츠 보여주기 (.hero는 display: block이 기본)
+            document.querySelectorAll('header.hero, section').forEach(el => el.style.display = 'block');
+            
+            // 3. 페이지 상단으로 이동
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function hideGuidePage() {
+            document.getElementById('guide-page').style.display = 'none';
+            document.querySelectorAll('header.hero, section').forEach(el => el.style.display = 'block');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function hideFacilityPage() {
+            document.getElementById('facility-page').style.display = 'none';
+            document.querySelectorAll('header.hero, section').forEach(el => el.style.display = 'block');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- 관련컨텐츠 전용 페이지 전환 --- //
+        function showContentsPage() {
+            // 1. 기존 메인화면 숨기기
+            document.querySelectorAll('header.hero, section').forEach(el => el.style.display = 'none');
+
+            // 2. 관련컨텐츠 페이지 보이기
+            document.getElementById('contents-page').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.getElementById('mobile-menu').classList.remove('active');
+
+            // 3. 검색창 초기화
+            const searchEl = document.getElementById('cp-search');
+            if (searchEl) searchEl.value = '';
+
+            // 4. 컨텐츠 렌더링
+            renderContentsPage('');
+        }
+
+        function hideContentsPage() {
+            document.getElementById('contents-page').style.display = 'none';
+            document.querySelectorAll('header.hero, section').forEach(el => el.style.display = 'block');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterContentsPage(keyword) {
+            renderContentsPage(keyword || '');
+        }
+
+        function renderContentsPage(filterText) {
+            const grid = document.getElementById('cp-content-grid');
+            const totalEl = document.getElementById('cp-total-count');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            // 최신 데이터 읽기
+            let data = [];
+            try { data = JSON.parse(localStorage.getItem('contents')) || []; } catch(e) {}
+
+            let filtered = data;
+            if (filterText.trim()) {
+                const kw = filterText.toLowerCase();
+                filtered = data.filter(c =>
+                    (c.title || '').toLowerCase().includes(kw) ||
+                    (c.desc || '').toLowerCase().includes(kw)
+                );
+            }
+            if (totalEl) totalEl.innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#999; padding:60px 0;">등록된 컨텐츠가 없습니다.</p>';
+                return;
+            }
+
+            filtered.forEach((item) => {
+                const realIdx = data.indexOf(item);
+                const card = document.createElement('div');
+                card.style.cssText = 'background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,0.06); cursor:pointer; transition:0.2s; border:1px solid #ebebeb;';
+                card.onmouseover = () => { card.style.transform = 'translateY(-5px)'; card.style.boxShadow = '0 10px 28px rgba(0,0,0,0.12)'; };
+                card.onmouseout  = () => { card.style.transform = 'none'; card.style.boxShadow = '0 4px 15px rgba(0,0,0,0.06)'; };
+                card.onclick = () => openViewerModal(realIdx);
+                card.innerHTML = `
+                    <div style="width:100%; aspect-ratio:4/3; background:#eee; overflow:hidden;">
+                        <img src="${item.img || ''}" style="width:100%; height:100%; object-fit:cover; display:${item.img ? 'block' : 'none'};">
+                    </div>
+                    <div style="padding:15px;">
+                        <h4 style="margin:0 0 8px; font-size:1rem; color:#2A2421; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title || ''}</h4>
+                        <p style="margin:0 0 12px; font-size:0.85rem; color:#666; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; height:2.6em; line-height:1.3em;">${item.desc || ''}</p>
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:#aaa; border-top:1px dashed #eee; padding-top:10px;">
+                            <span>👀 ${item.view || 0} &nbsp; ♥ ${item.heart || 0}</span>
+                        </div>
+                    </div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        function goToReservationFromTraining() {
+            // 먼저 기존 화면으로 복귀
+            hideTrainingProgram();
+            // 약간의 딜레이 후(DOM이 display:block이 된 후) 예약/신청 섹션으로 스크롤 이동
+            setTimeout(() => {
+                const resvSection = document.getElementById('reservation');
+                if(resvSection) {
+                    // 상단 GNB 고정바 높이 등을 고려해 조금 더 넉넉히 스크롤 (원할 경우 getBoundingClientRect 수식 사용 가능)
+                    resvSection.scrollIntoView({ behavior: 'smooth' });
+                }
+            }, 100);
+        }
+
+        // --- 사이트 설정 연동 (GNB 투명도 및 컬러 반영) --- //
+        function hexToRgba(hex, opacity) {
+            let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            if(result) {
+                let r = parseInt(result[1], 16);
+                let g = parseInt(result[2], 16);
+                let b = parseInt(result[3], 16);
+                return `rgba(${r}, ${g}, ${b}, ${opacity / 100})`;
+            }
+            return `rgba(249, 246, 240, ${opacity / 100})`; // default #F9F6F0
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedOpacity = localStorage.getItem('gnbOpacity') || 95;
+            const savedColor = localStorage.getItem('gnbColor') || '#F9F6F0';
+            
+            // CSS 변수로 지정된 background를 직접 덮어쓰기
+            const rgbaColor = hexToRgba(savedColor, savedOpacity);
+            document.documentElement.style.setProperty('--gnb-bg-color', rgbaColor);
+            
+            // 덜 투명해야 할 스크롤 시 배경에도 적용 
+            // (스크롤 배경창은 텍스트가 잘보여야 하므로 투명도를 살짝 올립니다: max 98% 제한)
+            const scrollOpacity = Math.max(savedOpacity, 98); 
+            const rgbaScrolled = hexToRgba(savedColor, scrollOpacity);
+            document.documentElement.style.setProperty('--gnb-scrolled-bg-color', rgbaScrolled);
+
+            // 상단바 배경색 연동
+            const savedTopbarColor = localStorage.getItem('topbarColor');
+            if(savedTopbarColor) {
+                const topbar = document.querySelector('.top-bar');
+                if(topbar) {
+                    topbar.style.backgroundColor = savedTopbarColor;
+                }
+            }
+
+            // 페이지 로드 시 컨텐츠 리스트 렌더링
+            renderContents();
+        });
+
+    
+        function showContentsPage() {
+            // 1. 메인화면 콘텐츠 숨기기
+            document.querySelectorAll('header.hero, section').forEach(el => el.style.display = 'none');
+            
+            // 2. 기존 다른 뷰 숨기기
+            const gv = document.getElementById('guide-view'); if(gv) gv.style.display = 'none';
+            const fv = document.getElementById('facility-view'); if(fv) fv.style.display = 'none';
+            const tv = document.getElementById('training-program-view'); if(tv) tv.style.display = 'none';
+            
+            // 3. 컨텐츠 페이지 보이기
+            const cv = document.getElementById('contents-view');
+            if(cv) {
+                cv.style.display = 'block';
+                renderPublicContents(); // 카드 렌더링
+            }
+            
+            // 4. 페이지 상단 이동
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            document.getElementById('mobile-menu').classList.remove('active');
+        }
+
+    </script>
+</body>
+</html>

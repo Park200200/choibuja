@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 대시보드 | 경주 최부자댁</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', sans-serif; background-color: #f4f6f9; color: #333; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* 좌측 사이드바 */
+        .sidebar { width: 260px; background: #2A2421; color: #fff; display: flex; flex-direction: column; }
+        .sidebar h2 { padding: 25px; font-size: 1.3rem; border-bottom: 1px solid rgba(255,255,255,0.1); letter-spacing: 1px; }
+        .sidebar-menu { list-style: none; padding: 20px 0; flex: 1; }
+        .sidebar-menu li a { display: block; padding: 15px 25px; color: rgba(255,255,255,0.7); text-decoration: none; transition: 0.2s; font-weight: 500; }
+        .sidebar-menu li a:hover { background: #AA8B56; color: #fff; }
+        
+        /* 서브 메뉴 스타일 */
+        .submenu { list-style: none; background: #1A1614; padding: 0; display: none; }
+        .has-submenu.active .submenu { display: block; }
+        .submenu li a { padding: 12px 25px 12px 40px; font-size: 0.9rem; color: rgba(255,255,255,0.6); background: #352e2a; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .submenu li a:hover { background: #4a403a; color: #fff; }
+        .submenu li.active a { background: #AA8B56 !important; color: #fff !important; font-weight: 600; }
+        
+        /* 메인 콘텐츠 영역 */
+        .content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .header { background: #fff; padding: 20px 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+        .header-title { font-size: 1.2rem; font-weight: 600; color: #2A2421; }
+        .header-actions a { padding: 8px 15px; background: #f0f0f0; border-radius: 4px; color: #555; text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: 0.2s; }
+        .header-actions a:hover { background: #e0e0e0; }
+        
+        .main { padding: 30px; overflow-y: auto; flex: 1; }
+        
+        /* 대시보드 통계 카드 */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-box { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border-left: 4px solid #AA8B56; }
+        .stat-title { font-size: 0.9rem; color: #777; margin-bottom: 10px; font-weight: 500; }
+        .stat-value { font-size: 2rem; font-weight: 700; color: #2A2421; }
+        
+        /* 테이블 카드 */
+        .card { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 25px; }
+        .card-title { font-size: 1.1rem; margin-bottom: 20px; font-weight: 600; color: #2A2421; display: flex; justify-content: space-between; align-items: center; }
+        .card-title button { padding: 6px 12px; font-size: 0.85rem; border: 1px solid #ddd; background: #fff; cursor: pointer; border-radius: 4px; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px 10px; text-align: left; border-bottom: 1px solid #eee; font-size: 0.95rem; }
+        th { background: #f9f9f9; font-weight: 600; color: #555; border-bottom: 2px solid #ddd; }
+        tr:hover { background: #fdfcf8; }
+        
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .badge-pending { background: #fff3cd; color: #856404; }
+        .badge-approved { background: #d4edda; color: #155724; }
+
+        /* 노출 온오프 스위치 스타일 */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 56px;
+            height: 24px;
+        }
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+            z-index: 1;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            z-index: 3;
+        }
+        .slider:after {
+            content: 'OFF';
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            z-index: 2;
+        }
+        input:checked + .slider {
+            background-color: #AA8B56; /* 전통 느낌의 포인트 오크/골드 색상 */
+        }
+        input:checked + .slider:before {
+            transform: translateX(32px);
+        }
+        input:checked + .slider:after {
+            content: 'ON';
+            left: 10px;
+            right: auto;
+        }
+        
+        /* 레이아웃 선택 전용 스위치 (긴 텍스트 대응) */
+        .switch.type-layout { width: 120px; height: 42px; margin: 0; }
+        .switch.type-layout .slider { border-radius: 42px; background-color: #A39686; } /* 세로 이미지 배경 (가로 이미지 톤과 어울리는 다른 색) */
+        .switch.type-layout .slider:before { height: 34px; width: 34px; left: 4px; bottom: 4px; }
+        .switch.type-layout .slider:after { content: '세로 이미지'; right: 12px; font-size: 0.85rem; font-weight: 500; }
+        .switch.type-layout input:checked + .slider:before { transform: translateX(78px); }
+        .switch.type-layout input:checked + .slider:after { content: '가로 이미지'; left: 12px; right: auto; }
+
+        /* 모달 팝업 스타일 */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .modal-content { background-color: #fefefe; padding: 30px; border-radius: 8px; width: 500px; max-width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .modal-header { font-size: 1.2rem; font-weight: 600; margin-bottom: 20px; color: #2A2421; display: flex; justify-content: space-between; align-items: center; }
+        .modal-close { cursor: pointer; font-size: 1.5rem; color: #aaa; transition: 0.2s; }
+        .modal-close:hover { color: #333; }
+        .modal-body .form-group { margin-bottom: 15px; }
+        .modal-body label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 8px; color: #555; }
+        .modal-body input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.95rem; }
+        .modal-body input[type="file"] { width: 100%; padding: 8px; border: 1px dashed #bbb; border-radius: 4px; background: #f9f9f9; cursor: pointer; }
+        .preview-box { width: 100%; height: 180px; background: #eee; border-radius: 4px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; overflow: hidden; color: #999; font-size: 0.85rem; }
+        .preview-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }
+        .btn-cancel { padding: 10px 20px; background: #eee; border: none; border-radius: 4px; cursor: pointer; font-weight: 500; color: #555; }
+        .btn-save { padding: 10px 20px; background: #AA8B56; border: none; border-radius: 4px; cursor: pointer; font-weight: 500; color: #fff; }
+        
+        /* 토스트 팝업 (Custom Alert) */
+        #toast-alert {
+            visibility: hidden;
+            min-width: 250px;
+            margin-left: -125px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 16px;
+            position: fixed;
+            z-index: 3000;
+            left: 50%;
+            top: 30px;
+            font-size: 0.95rem;
+            opacity: 0;
+            transition: opacity 0.5s, top 0.5s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        #toast-alert.show {
+            visibility: visible;
+            opacity: 1;
+            top: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 커스텀 토스트 알림 -->
+    <div id="toast-alert"></div>
+
+    <div class="sidebar">
+        <h2>최부자댁 관리자</h2>
+        <ul class="sidebar-menu">
+            <li><a href="#">대시보드</a></li>
+            <li id="menu-reservation"><a href="#" onclick="switchPage('page-reservation', 'menu-reservation')">예약/대관 관리 현황</a></li>
+            <li><a href="#">회원 목록 관리</a></li>
+            <li><a href="#">게시판(Q&A) 관리</a></li>
+            <li class="has-submenu active">
+                <a href="#" onclick="toggleSubmenu(this, event)">메뉴 관리 ▾</a>
+                <ul class="submenu">
+                    <li class="active" id="menu-main-image"><a href="#" onclick="switchPage('page-main-image', 'menu-main-image')">메인 이미지</a></li>
+                    <li id="menu-guide"><a href="#" onclick="switchPage('page-guide', 'menu-guide')">안내</a></li>
+                    <li id="menu-facility"><a href="#" onclick="switchPage('page-facility', 'menu-facility')">시설소개</a></li>
+                    <li id="menu-training"><a href="#" onclick="switchPage('page-training', 'menu-training')">연수.워크샵</a></li>
+                    <li id="menu-content"><a href="#" onclick="switchPage('page-content', 'menu-content')">컨텐츠</a></li>
+                </ul>
+            </li>
+            <li><a href="#">통계 및 설정</a></li>
+        </ul>
+        <div style="padding: 20px; font-size: 0.8rem; color: rgba(255,255,255,0.3); border-top: 1px solid rgba(255,255,255,0.1); margin-top: auto;">
+            Admin System v1.0.0
+        </div>
+    </div>
+    
+    <div class="content">
+        <div id="page-main-image" class="page-section active" style="display: flex; flex-direction: column; flex: 1; overflow: hidden;">
+            <div class="header">
+                <div class="header-title">메인 이미지 (배너 슬라이드) 관리</div>
+            <div class="header-actions">
+                <a href="index.html">홈페이지로 돌아가기</a>
+            </div>
+        </div>
+        
+        <div class="main">
+            <div class="card">
+                <div class="card-title">
+                    등록된 메인 슬라이드 목록 (자동 로테이트 적용)
+                    <div>
+                        <button onclick="clearStorage()" style="background: #e74c3c; color: #fff; border: none; padding: 8px 15px; border-radius: 4px; font-weight: 500; cursor: pointer; margin-right: 10px;">저장 용량 최적화 (오류 해결)</button>
+                        <button onclick="openModal()" style="background: #AA8B56; color: #fff; border: none; padding: 8px 15px; border-radius: 4px; font-weight: 500; cursor: pointer;">+ 새 로컬 이미지 첨부</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 80px; text-align: center;">순서</th>
+                            <th style="width: 150px;">미리보기</th>
+                            <th>이미지 제목/뱃지 텍스트</th>
+                            <th style="width: 120px; text-align: center;">노출 상태</th>
+                            <th style="width: 200px; text-align: center;">관리/설정</th>
+                        </tr>
+                    </thead>
+                    <tbody id="slide-list">
+                        <!-- 자바스크립트로 동적 렌더링 됨 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="text-align: right; margin-top: 15px; margin-bottom: 30px;">
+                <button style="background: #2A2421; color: #fff; border: none; padding: 12px 25px; border-radius: 4px; font-weight: 500; font-size: 1rem; cursor: pointer; transition: 0.2s;">설정 및 순서 저장하기</button>
+            </div>
+
+            <!-- 사이트 전역 관리 영역 (GNB 투명도 조절) -->
+            <div class="card">
+                <div class="card-title">사이트 GNB(상단 메뉴) 디자인 설정</div>
+                <div style="display: flex; align-items: center; gap: 20px; padding: 15px 0; border-bottom: 1px dashed #eee;">
+                    <label style="font-weight: 600; min-width: 150px;">상단바 배경 컬러</label>
+                    <input type="color" id="topbar-color" value="#2A2421" style="cursor: pointer; width: 60px; height: 35px; border:none; padding:0;">
+                    <span id="topbar-color-val" style="font-weight: 600; color: #AA8B56; width: 70px;">#2A2421</span>
+                    <button onclick="saveTopbarColor()" style="background: #AA8B56; color: #fff; border: none; padding: 8px 15px; border-radius: 4px; font-weight: 500; cursor: pointer;">적용</button>
+                </div>
+                <div style="display: flex; align-items: center; gap: 20px; padding: 15px 0; border-bottom: 1px dashed #eee;">
+                    <label style="font-weight: 600; min-width: 150px;">메뉴바 배경 컬러</label>
+                    <input type="color" id="gnb-color" value="#F9F6F0" style="cursor: pointer; width: 60px; height: 35px; border:none; padding:0;">
+                    <span id="color-val" style="font-weight: 600; color: #AA8B56; width: 70px;">#F9F6F0</span>
+                    <button onclick="saveColor()" style="background: #AA8B56; color: #fff; border: none; padding: 8px 15px; border-radius: 4px; font-weight: 500; cursor: pointer;">적용</button>
+                </div>
+                <div style="display: flex; align-items: center; gap: 20px; padding: 15px 0; border-bottom: 1px dashed #eee;">
+                    <label style="font-weight: 600; min-width: 150px;">배경 투명도 조절</label>
+                    <input type="range" id="gnb-opacity" min="0" max="100" value="95" style="flex: 1; cursor: pointer;">
+                    <span id="opacity-val" style="font-weight: 600; color: #AA8B56; width: 50px; text-align: right;">95%</span>
+                    <button onclick="saveOpacity()" style="background: #AA8B56; color: #fff; border: none; padding: 8px 15px; border-radius: 4px; font-weight: 500; cursor: pointer;">적용</button>
+                </div>
+                <div style="display: flex; align-items: center; gap: 20px; padding: 15px 0;">
+                    <label style="font-weight: 600; min-width: 150px;">메인 슬라이드 간격</label>
+                    <input type="range" id="slider-time" min="0.5" max="10" step="0.1" value="2" style="flex: 1; cursor: pointer;">
+                    <span id="time-val" style="font-weight: 600; color: #AA8B56; width: 50px; text-align: right;">2초</span>
+                    <button onclick="saveSliderTime()" style="background: #AA8B56; color: #fff; border: none; padding: 8px 15px; border-radius: 4px; font-weight: 500; cursor: pointer;">적용</button>
+                </div>
+                <p style="font-size: 0.85rem; color: #777; margin-top: 10px;">* 투명도는 0% 완전 투명, 100% 불투명. 슬라이드 간격은 1초~10초 사이를 권장합니다.</p>
+            </div>
+            
+            <!-- 추가 선택사항 동적제어 UI 추가 -->
+            <div class="card">
+                <div class="card-title">
+                    예약 신청 폼: "추가 선택사항(옵션)" 항목 관리
+                </div>
+                <div style="margin-bottom: 15px; display: flex; gap: 10px;">
+                    <input type="text" id="new-opt-text" style="flex:1; padding:10px; border:1px solid #ddd; border-radius:4px; font-size:0.95rem; font-family:inherit;" placeholder="새로운 폼 옵션 항목 이름 입력 (예: 프로젝트 빔대여)">
+                    <button onclick="addResvOption()" style="background: #AA8B56; color: #fff; border: none; padding: 0 20px; border-radius: 4px; font-weight: 500; cursor: pointer;">+ 신규 항목 추가</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 80px; text-align: center;">순서</th>
+                            <th>옵션 항목명</th>
+                            <th style="width: 120px; text-align: center;">사용 여부</th>
+                            <th style="width: 150px; text-align: center;">관리/설정</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resv-opt-list">
+                        <!-- JS로 동적 렌더링 -->
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div> <!-- page-main-image 종료 -->
+
+    <!-- 연수.워크샵 관리 페이지 섹션 -->
+    <div id="page-training" class="page-section" style="display: none; flex-direction: column; flex: 1; overflow: hidden; height: 100%;">
+        <div class="header">
+            <div class="header-title">연수.워크샵 메뉴 관리</div>
+            <div class="header-actions">
+                <a href="#" style="background:#AA8B56; color:#fff;" onclick="addTrainingProgram()">+ 서브메뉴 추가</a>
+            </div>
+        </div>
+        
+        <div class="main" style="padding: 20px 30px; overflow-y: auto; flex: 1; background: #f4f6f9;">
+            <div id="training-list">
+                <!-- JS로 렌더링 -->
+            </div>
+        </div>
+    </div>
+
+    <div id="page-guide" class="page-section" style="display: none; flex-direction: column; flex: 1; overflow: hidden; height: 100%;">
+        <div class="header">
+            <div class="header-title">안내 메뉴 관리</div>
+            <div class="header-actions">
+                <a href="#" style="background:#AA8B56; color:#fff;" onclick="addGuideProgram()">+ 서브메뉴 추가</a>
+            </div>
+        </div>
+        
+        <div class="main" style="padding: 20px 30px; overflow-y: auto; flex: 1; background: #f4f6f9;">
+            <div id="guide-list">
+                <!-- JS로 렌더링 -->
+            </div>
+        </div>
+    </div>
+
+    <div id="page-facility" class="page-section" style="display: none; flex-direction: column; flex: 1; overflow: hidden; height: 100%;">
+        <div class="header">
+            <div class="header-title">시설소개 메뉴 관리</div>
+            <div class="header-actions">
+                <a href="#" style="background:#AA8B56; color:#fff;" onclick="addFacilityProgram()">+ 서브메뉴 추가</a>
+            </div>
+        </div>
+        
+        <div class="main" style="padding: 20px 30px; overflow-y: auto; flex: 1; background: #f4f6f9;">
+            <div id="facility-list">
+                <!-- JS로 렌더링 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 예약/대관 관리 현황 섹션 -->
+    <div id="page-reservation" class="page-section" style="display: none; flex-direction: column; flex: 1; overflow: hidden; height: 100%;">
+        <div class="header">
+            <div class="header-title">예약/대관 관리 현황</div>
+        </div>
+        
+        <div class="main" style="padding: 20px 30px; overflow-y: auto; flex: 1; background: #f4f6f9;">
+            <div class="dashboard-grid">
+                <div class="stat-box">
+                    <div class="stat-title">신규 예약 접수</div>
+                    <div class="stat-value">3건</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title">진행중</div>
+                    <div class="stat-value">12건</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title">금주 예정 일정</div>
+                    <div class="stat-value">5건</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title">오늘 방문객 현황</div>
+                    <div class="stat-value">25명</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    최근 예약 현황 리스트 (샘플)
+                    <button>엑셀 다운로드</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>예약번호</th>
+                            <th>예약자명</th>
+                            <th>연락처</th>
+                            <th>예약 일자</th>
+                            <th>시간</th>
+                            <th>선택 옵션</th>
+                            <th>인원</th>
+                            <th>상태</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>R-20231024-01</td>
+                            <td>홍길동 (한국기업)</td>
+                            <td>010-1234-5678</td>
+                            <td>2023. 11. 15</td>
+                            <td>10:00 - 17:00</td>
+                            <td>명찰준비, 다과세트</td>
+                            <td>12명</td>
+                            <td><span class="badge badge-pending">승인 대기</span></td>
+                        </tr>
+                        <tr>
+                            <td>R-20231024-02</td>
+                            <td>이영희</td>
+                            <td>010-9876-5432</td>
+                            <td>2023. 11. 18</td>
+                            <td>14:00 - 16:00</td>
+                            <td>과객체험</td>
+                            <td>4명</td>
+                            <td><span class="badge badge-approved">결제 완료</span></td>
+                        </tr>
+                        <tr>
+                            <td>R-20231023-01</td>
+                            <td>김철수 (AA대학교)</td>
+                            <td>010-2222-3333</td>
+                            <td>2023. 12. 01</td>
+                            <td>09:00 - 18:00</td>
+                            <td>팝업베너, 식당준비</td>
+                            <td>30명</td>
+                            <td><span class="badge badge-approved">예약 확정</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 기타 더미 페이지 섹션 -->
+    <div id="page-guide" class="page-section" style="display: none; flex-direction: column; flex: 1; overflow: hidden;"><div class="header"><div class="header-title">안내 메뉴 관리</div></div><div class="main" style="padding:30px;">준비 중입니다.</div></div>
+    <div id="page-facility" class="page-section" style="display: none; flex-direction: column; flex: 1; overflow: hidden;"><div class="header"><div class="header-title">시설소개 메뉴 관리</div></div><div class="main" style="padding:30px;">준비 중입니다.</div></div>
+    <div id="page-content" class="page-section" style="display: none; flex-direction: column; flex: 1; overflow: hidden;">
+        <div class="header">
+            <div class="header-title">컨텐츠 연결 관리</div>
+            <div class="header-actions">
+                <button onclick="openContentModal()" style="background: #AA8B56; color: #fff; border: none; padding: 10px 20px; border-radius: 4px; font-weight: 500; cursor: pointer;">+ 컨텐츠 추가</button>
+            </div>
+        </div>
+        <div class="main" style="padding: 20px 30px; overflow-y: auto; flex: 1; background: #f4f6f9;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div style="font-weight: 600; font-size: 1.1rem; color: #2A2421;">총 <span id="content-total-count" style="color: #AA8B56;">0</span>건</div>
+                <div>
+                    <input type="text" id="content-search" placeholder="제목 또는 내용을 검색하세요" onkeyup="filterContents()" style="padding: 10px 15px; border: 1px solid #ddd; border-radius: 4px; width: 250px; font-size: 0.95rem;">
+                </div>
+            </div>
+            <div id="content-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+                <!-- JS dynamically renders content cards here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 이미지 등록 모달 팝업 -->
+    <div id="image-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modal-header-title">새 메인 슬라이드 등록</span>
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="file" id="modal-file" accept="image/*" onchange="previewImage(event)" style="display: none;">
+                <div class="preview-box" id="preview-box" onclick="document.getElementById('modal-file').click()" style="cursor: pointer; flex-direction: column; background: #f8f9fa; border: 2px dashed #ddd; transition: 0.2s;" onmouseover="this.style.background='#f1f3f5'" onmouseout="this.style.background='#f8f9fa'">
+                    <span style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        클릭하여 이미지 추가
+                    </span>
+                    <img id="modal-preview" src="">
+                </div>
+                <div class="form-group">
+                    <label>메인 슬라이드 제목 (필수)</label>
+                    <input type="text" id="modal-title" placeholder="예: 공존과 상생의 철학">
+                </div>
+                <div class="form-group">
+                    <label>상단 뱃지 텍스트 (옵션)</label>
+                    <input type="text" id="modal-badge" placeholder="예: 9대 진사 · 12대 만석꾼">
+                </div>
+                <div class="form-group">
+                    <label>하단 설명 텍스트 (옵션)</label>
+                    <input type="text" id="modal-desc" placeholder="예: 시대를 꿰뚫는 노블레스 오블리주, 경주 최부자의 정신을 경험하십시오.">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal()">취소</button>
+                <button class="btn-save" onclick="saveNewSlide()">등록하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 컨텐츠 등록 모달 팝업 -->
+    <div id="content-modal" class="modal">
+        <div class="modal-content" style="width: 500px;">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <span id="content-modal-header-title" style="font-weight: 600;">새 컨텐츠 추가</span>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="btn-save" onclick="saveContent()" style="padding: 6px 15px; font-size: 0.9rem; border-radius: 4px; border: none; background: #AA8B56; color: #fff; cursor: pointer;">저장하기</button>
+                    <span class="modal-close" onclick="closeContentModal()" style="font-size: 1.5rem; cursor: pointer; color: #999;">&times;</span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <input type="file" id="content-modal-file" accept="image/*" onchange="previewContentImage(event)" style="display: none;">
+                <div class="preview-box" id="content-preview-box" onclick="document.getElementById('content-modal-file').click()" style="width: 70%; margin: 0 auto 12px auto; height: auto; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8f9fa; border: 2px dashed #ddd; border-radius: 4px; color: #888; text-align: center; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#f1f3f5'" onmouseout="this.style.background='#f8f9fa'">
+                    <span style="font-size: 0.9rem; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        클릭하여 이미지 등록<br><small style="font-size: 0.8rem; color: #aaa;">(권장 비율 4:3)</small>
+                    </span>
+                    <img id="content-modal-preview" src="" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>연결할 대상 URL 주소 (선택)</label>
+                    <input type="text" id="content-modal-url" placeholder="https://..." style="padding: 8px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>제목 (필수)</label>
+                    <input type="text" id="content-modal-title" placeholder="컨텐츠 제목을 입력하세요" style="padding: 8px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>요약 설명 (필수)</label>
+                    <textarea id="content-modal-desc" placeholder="리스트에 보여질 요약 설명을 입력하세요" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.95rem; resize: vertical; min-height: 50px; font-family: inherit; box-sizing: border-box;"></textarea>
+                </div>
+                <div style="display: flex; gap: 15px; margin-bottom: 10px;">
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <label>시작 하트 (옵션)</label>
+                        <input type="number" id="content-modal-heart" value="0" min="0" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.95rem; box-sizing: border-box;">
+                    </div>
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <label>시작 조회수 (옵션)</label>
+                        <input type="number" id="content-modal-view" value="0" min="0" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 0.95rem; box-sizing: border-box;">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <button class="btn-cancel" id="btn-content-delete" onclick="deleteContentFromModal()" style="display: none; background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;">삭제</button>
+                </div>
+                <div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 컨텐츠 상세 뷰어 모달 팝업 -->
+    <div id="viewer-modal" class="modal" style="background-color: rgba(0,0,0,0.85);">
+        <div class="modal-content" style="width: 80%; height: 90vh; display: flex; flex-direction: column; padding: 0; background: #fff; border-radius: 8px; overflow: hidden; max-height: none;">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; padding: 15px 25px; background: #2A2421; color: #fff; border-bottom: none;">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <span id="viewer-modal-title" style="font-weight: 600; font-size: 1.1rem; max-width: 500px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">컨텐츠 제목</span>
+                    <div style="display: flex; gap: 15px; font-size: 0.95rem; color: #ccc;">
+                        <span style="display: flex; align-items: center; gap: 5px;" title="조회수">👀 <span id="viewer-modal-view">0</span></span>
+                        <span style="display: flex; align-items: center; gap: 5px; color: #e74c3c;" title="좋아요수">♥ <span id="viewer-modal-heart">0</span></span>
+                    </div>
+                </div>
+                <span class="modal-close" onclick="closeViewerModal()" style="font-size: 1.8rem; cursor: pointer; color: #fff; font-weight: 300;">&times;</span>
+            </div>
+            <div class="modal-body" style="flex: 1; padding: 0; overflow: hidden; background: #f4f6f9;">
+                <iframe id="viewer-iframe" src="" style="width: 100%; height: 100%; border: none;" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 전역 토스트 알림 함수
+        function showToast(message) {
+            const toast = document.getElementById("toast-alert");
+            toast.innerText = message;
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        // --- 메인 이미지(슬라이더) 데이터 관리 --- //
+        const defaultSlides = [
+            { id: 1, url: 'https://images.unsplash.com/photo-1546874177-9e664107314e?auto=format&fit=crop&q=80&w=2000', title: '공존과 상생의 철학', badge: '9대 진사 · 12대 만석꾼', active: true },
+            { id: 2, url: 'https://images.unsplash.com/photo-1582650810484-9ba092eacdc0?auto=format&fit=crop&q=80&w=2000', title: '자연을 닮은 고택', badge: '전통의 숨결', active: true },
+            { id: 3, url: 'https://images.unsplash.com/photo-1533055640609-24b498dfd74c?auto=format&fit=crop&q=80&w=2000', title: '편안한 쉼, 최부자댁', badge: '머무름의 미학', active: false }
+        ];
+
+        let slideData = null;
+        try {
+            slideData = JSON.parse(localStorage.getItem('mainSlides'));
+        } catch(e) {
+            console.error('기존 데이터 파싱 오류, 초기화합니다.');
+        }
+
+        if (!slideData || !Array.isArray(slideData)) {
+            slideData = defaultSlides;
+            localStorage.setItem('mainSlides', JSON.stringify(slideData));
+        }
+
+        const tbody = document.getElementById('slide-list');
+
+        function renderSlides() {
+            tbody.innerHTML = '';
+            slideData.forEach((slide, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="text-align: center;">${index + 1}</td>
+                    <td><img src="${slide.url}" style="width: 120px; height: 60px; object-fit: cover; border-radius: 4px;"></td>
+                    <td>
+                        <strong style="display:block; margin-bottom: 5px;">${slide.title}</strong>
+                        <span style="font-size: 0.85rem; color: #777;">${slide.badge}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <label class="switch">
+                            <input type="checkbox" ${slide.active ? 'checked' : ''} onchange="toggleSlide(${index})">
+                            <span class="slider"></span>
+                        </label>
+                    </td>
+                    <td style="text-align: center;">
+                        <button onclick="moveSlide(${index}, -1)" style="padding: 4px 8px; border: 1px solid #ddd; background: #fff; border-radius: 4px; cursor: pointer;">▲</button>
+                        <button onclick="moveSlide(${index}, 1)" style="padding: 4px 8px; border: 1px solid #ddd; background: #fff; border-radius: 4px; cursor: pointer;">▼</button>
+                        <button onclick="editSlide(${index})" style="padding: 4px 8px; border: 1px solid #b8daff; background: #cce5ff; color: #004085; border-radius: 4px; cursor: pointer; margin-left: 5px;">수정</button>
+                        <button onclick="deleteSlide(${index})" style="padding: 4px 8px; border: 1px solid #f5c6cb; background: #f8d7da; color: #721c24; border-radius: 4px; cursor: pointer; margin-left: 5px;">삭제</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            // 렌더링 호출 시 로컬 스토리지에 저장하며, 용량 에러 시 에러를 던져 trySave에서 잡도록 함
+            try {
+                localStorage.setItem('mainSlides', JSON.stringify(slideData));
+                return true;
+            } catch (e) {
+                // 앱 시작 시 호출된 경우 스크립트 중단 방지를 위해 여기서 캐치하지만,
+                // 만약 에러 처리가 필요한 시점(trySave 내부)이라면 던지도록 할 수도 있습니다.
+                // 여기서는 안전 제일 원칙으로 콘솔 에러만 남깁니다.
+                console.error("로컬 스토리지 용량 한계 도달", e);
+                throw e; // 호출한 곳으로 던짐
+            }
+        }
+
+        // 브라우저 찌꺼기 데이터 초기화 함수 (타 프로젝트 기록 정리)
+        function clearStorage() {
+            if(confirm('다른 프로젝트 작업으로 인해 저장공간이 부족하여 작동하지 않는 현상을 해결합니다.\n(현재 슬라이드는 기본값으로 초기화됩니다) 계속하시겠습니까?')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // 모달에서 초기 사용할 변수 파일
+        let selectedFile = null;
+        let editingIndex = -1; // 수정 모드 판별 (-1이면 신규 등록)
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            selectedFile = file;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('modal-preview').src = e.target.result;
+                document.getElementById('modal-preview').style.display = 'block';
+                document.getElementById('preview-box').querySelector('span').style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function openModal() {
+            editingIndex = -1;
+            document.getElementById('modal-header-title').innerText = '새 메인 슬라이드 등록';
+            document.getElementById('image-modal').style.display = 'flex';
+            document.getElementById('modal-file').value = '';
+            document.getElementById('modal-title').value = '';
+            document.getElementById('modal-badge').value = '';
+            document.getElementById('modal-desc').value = '';
+            document.getElementById('modal-preview').src = '';
+            document.getElementById('modal-preview').style.display = 'none';
+            document.getElementById('preview-box').querySelector('span').style.display = 'block';
+            selectedFile = null;
+        }
+
+        function editSlide(index) {
+            editingIndex = index;
+            const slide = slideData[index];
+            document.getElementById('modal-header-title').innerText = '메인 슬라이드 수정';
+            document.getElementById('image-modal').style.display = 'flex';
+            document.getElementById('modal-file').value = '';
+            document.getElementById('modal-title').value = slide.title || '';
+            document.getElementById('modal-badge').value = slide.badge || '';
+            document.getElementById('modal-desc').value = slide.desc || '';
+            document.getElementById('modal-preview').src = slide.url;
+            document.getElementById('modal-preview').style.display = 'block';
+            document.getElementById('preview-box').querySelector('span').style.display = 'none';
+            selectedFile = null;
+        }
+
+        function closeModal() {
+            document.getElementById('image-modal').style.display = 'none';
+        }
+
+        // 새 이미지 첨부 팝업 UI 내의 [저장하기] (로컬 PC 이미지를 압축하여 로컬스토리지에 저장)
+        function saveNewSlide() {
+            if(!selectedFile && editingIndex === -1) {
+                alert('목록에 나타낼 이미지 파일을 첨부해주세요.');
+                return;
+            }
+            const title = document.getElementById('modal-title').value.trim();
+            if(!title) {
+                alert('메인 슬라이드 제목을 입력해주세요.');
+                return;
+            }
+            const badge = document.getElementById('modal-badge').value.trim();
+            const desc = document.getElementById('modal-desc').value.trim() || '시대를 꿰뚫는 노블레스 오블리주, 경주 최부자의 정신을 경험하십시오.';
+
+            // 이미지 변경 없이 텍스트만 수정하는 경우
+            if(!selectedFile && editingIndex !== -1) {
+                slideData[editingIndex].title = title;
+                slideData[editingIndex].badge = badge;
+                slideData[editingIndex].desc = desc;
+                try {
+                    localStorage.setItem('mainSlides', JSON.stringify(slideData));
+                    renderSlides();
+                    closeModal();
+                } catch(e) { alert('용량 한계로 수정 사항을 덮어쓸 수 없습니다.'); }
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // 이미지 크기를 압축 처리 (로컬 스토리지 공간 초과 방지)
+                const img = new Image();
+                img.onload = function() {
+                    let targetWidth = img.width;
+                    let targetHeight = img.height;
+                    const MAX_WIDTH = 1920; // 1920 최대 크기 (FHD 대응)
+                    const MAX_HEIGHT = 1080;
+
+                    if(targetWidth > MAX_WIDTH) {
+                        targetHeight = Math.round((targetHeight * MAX_WIDTH) / targetWidth);
+                        targetWidth = MAX_WIDTH;
+                    }
+                    if(targetHeight > MAX_HEIGHT) {
+                        targetWidth = Math.round((targetWidth * MAX_HEIGHT) / targetHeight);
+                        targetHeight = MAX_HEIGHT;
+                    }
+                    
+                    let attempt = 0;
+                    let quality = 0.7; // 초기 압축률
+
+                    function trySave() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = targetWidth;
+                        canvas.height = targetHeight;
+                        
+                        // 배경을 흰색으로 깔아 투명도에 의한 검은 배경화 방지
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, targetWidth, targetHeight);
+                        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+                        
+                        // JPEG 포맷으로 압축하여 base64 문자열 도출
+                        const base64Url = canvas.toDataURL('image/jpeg', quality);
+
+                        const descText = document.getElementById('modal-desc').value.trim() || '시대를 꿰뚫는 노블레스 오블리주, 경주 최부자의 정신을 경험하십시오.';
+
+                        const newSlide = {
+                            id: editingIndex !== -1 ? slideData[editingIndex].id : Date.now(),
+                            url: base64Url,
+                            title: title,
+                            badge: badge,
+                            desc: descText,
+                            active: editingIndex !== -1 ? slideData[editingIndex].active : true
+                        };
+                        
+                        const backupData = [...slideData]; // 임시 백업
+                        if (editingIndex !== -1) {
+                            slideData[editingIndex] = newSlide;
+                        } else {
+                            slideData.push(newSlide);
+                        }
+
+                        try {
+                            renderSlides(); // 여기서 localStorage.setItem 실행 (성공 시)
+                            closeModal();   // 팝업창 닫기
+                        } catch (error) {
+                            slideData = backupData; // 저장에 실패했으면 원본 복구
+                            renderSlides();  // 원래 상태의 DOM으로 되돌리기
+                            
+                            attempt++;
+                            if(attempt < 3) {
+                                // 실패 시 해상도와 품질을 각각 낮춰서 다시 그리기
+                                targetWidth = Math.round(targetWidth * 0.7);
+                                targetHeight = Math.round(targetHeight * 0.7);
+                                quality -= 0.2;
+                                trySave(); // 재귀 호출
+                            } else {
+                                alert('브라우저 용량이 한계에 도달하여, 압축을 3번 거쳤으나 저장할 수 없습니다.\n화면상단의 [저장 용량 최적화] 버튼을 한 번 눌러 여유공간을 확보해주세요.');
+                            }
+                        }
+                    }
+                    
+                    trySave(); // 첫 번째 저장 시도 시작
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(selectedFile); // 이미지를 Data URL 형태로 읽기 시작
+        }
+
+        function deleteSlide(index) {
+            if(confirm('이 이미지를 삭제하시겠습니까?')) {
+                slideData.splice(index, 1);
+                renderSlides();
+            }
+        }
+
+        function toggleSlide(index) {
+            slideData[index].active = !slideData[index].active;
+            try {
+                localStorage.setItem('mainSlides', JSON.stringify(slideData));
+            } catch (e) {
+                alert('용량 통신 오류로 스위치 상태를 저장하지 못했습니다.');
+                slideData[index].active = !slideData[index].active; // 원복
+                renderSlides();
+            }
+        }
+
+        function moveSlide(index, direction) {
+            if (index + direction < 0 || index + direction >= slideData.length) return;
+            const temp = slideData[index];
+            slideData[index] = slideData[index + direction];
+            slideData[index + direction] = temp;
+            try { renderSlides(); } catch (e) {}
+        }
+
+        try { renderSlides(); } catch(e) { console.error('초기 렌더링 중 용량 오류 발생, 스크립트 보호됨'); } // 초기 렌더링 시에는 에러가 발생해도 아래 UI 코드들이 동작해야 함
+        
+        // --- 사이트 전역 관리 영역 (GNB 투명도 및 컬러 조절) --- //
+        const savedOpacity = localStorage.getItem('gnbOpacity') || 95;
+        const savedColor = localStorage.getItem('gnbColor') || '#F9F6F0';
+        const savedTopbarColor = localStorage.getItem('topbarColor') || '#2A2421';
+        
+        const opacitySlider = document.getElementById('gnb-opacity');
+        const opacityDisplay = document.getElementById('opacity-val');
+        const colorPicker = document.getElementById('gnb-color');
+        const colorDisplay = document.getElementById('color-val');
+        const topbarColorPicker = document.getElementById('topbar-color');
+        const topbarColorDisplay = document.getElementById('topbar-color-val');
+        
+        opacitySlider.value = savedOpacity;
+        opacityDisplay.innerText = savedOpacity + '%';
+        colorPicker.value = savedColor;
+        colorDisplay.innerText = savedColor.toUpperCase();
+        topbarColorPicker.value = savedTopbarColor;
+        topbarColorDisplay.innerText = savedTopbarColor.toUpperCase();
+
+        // 조절 시 실시간 텍스트 반영
+        opacitySlider.addEventListener('input', function(e) {
+            opacityDisplay.innerText = e.target.value + '%';
+        });
+        colorPicker.addEventListener('input', function(e) {
+            colorDisplay.innerText = e.target.value.toUpperCase();
+        });
+        topbarColorPicker.addEventListener('input', function(e) {
+            topbarColorDisplay.innerText = e.target.value.toUpperCase();
+        });
+
+        // 로컬 스토리지에 저장하는 함수
+        function saveOpacity() {
+            try {
+                localStorage.setItem('gnbOpacity', opacitySlider.value);
+                showToast('메뉴바 투명도가 ' + opacitySlider.value + '%로 지정되었습니다.');
+            } catch(e) {
+                showToast('용량 초과로 투명도를 저장할 수 없습니다.');
+            }
+        }
+        function saveColor() {
+            try {
+                localStorage.setItem('gnbColor', colorPicker.value);
+                showToast('메뉴바 배경원색이 ' + colorPicker.value.toUpperCase() + '로 지정되었습니다.');
+            } catch(e) {
+                showToast('용량 초과로 배경컬러를 저장할 수 없습니다.');
+            }
+        }
+        function saveTopbarColor() {
+            try {
+                localStorage.setItem('topbarColor', topbarColorPicker.value);
+                showToast('상단바 배경원색이 ' + topbarColorPicker.value.toUpperCase() + '로 지정되었습니다.');
+            } catch(e) {
+                showToast('용량 초과로 상단바 배경컬러를 저장할 수 없습니다.');
+            }
+        }
+
+        // --- 메인 슬라이드 타이머 간격 조절 --- //
+        const savedTime = localStorage.getItem('sliderIntervalTime') || 2;
+        const timeInput = document.getElementById('slider-time');
+        const timeDisplay = document.getElementById('time-val');
+        
+        timeInput.value = savedTime;
+        timeDisplay.innerText = savedTime + '초';
+
+        // 간격 슬라이더 조절 시 실시간 텍스트 반영
+        timeInput.addEventListener('input', function(e) {
+            timeDisplay.innerText = e.target.value + '초';
+        });
+
+        function saveSliderTime() {
+            let val = parseFloat(timeInput.value);
+            if(isNaN(val) || val < 0.5 || val > 10) {
+                alert('슬라이드 간격은 0.5초에서 10초 사이로 지정해주세요.');
+                return;
+            }
+            try {
+                localStorage.setItem('sliderIntervalTime', val);
+                alert('메인 슬라이드 간격이 ' + val + '초로 저장되었습니다. 홈페이지에서 확인하실 수 있습니다.');
+            } catch(e) {
+                alert('용량 초과로 간격을 저장할 수 없습니다.');
+            }
+        }
+
+        // --- 예약 폼 추가 옵션 관리 --- //
+        const defaultOptions = [
+            { text: '명찰준비', active: true },
+            { text: '다과세트', active: true },
+            { text: '팝업베너', active: true },
+            { text: '현수막', active: true },
+            { text: '과객체험', active: true },
+            { text: '식당준비', active: true },
+            { text: '청렴정신', active: true }
+        ];
+
+        let optData = [];
+        try {
+            optData = JSON.parse(localStorage.getItem('resvOptions'));
+        } catch(e) {}
+        // localStorage 키 자체가 없을 때(null)만 기본값 저장 - 사용자가 설정한 빈 목록을 덮어쓰지 않음
+        if (localStorage.getItem('resvOptions') === null || !Array.isArray(optData)) {
+            optData = defaultOptions;
+            localStorage.setItem('resvOptions', JSON.stringify(optData));
+        }
+
+        const optTbody = document.getElementById('resv-opt-list');
+
+        function renderOptions() {
+            optTbody.innerHTML = '';
+            optData.forEach((opt, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="text-align: center;">${index + 1}</td>
+                    <td><strong>${opt.text}</strong></td>
+                    <td style="text-align: center;">
+                        <label class="switch" style="transform: scale(0.85); transform-origin: center;">
+                            <input type="checkbox" ${opt.active ? 'checked' : ''} onchange="toggleOption(${index})">
+                            <span class="slider"></span>
+                        </label>
+                    </td>
+                    <td style="text-align: center;">
+                        <button onclick="moveOption(${index}, -1)" style="padding: 4px 8px; border: 1px solid #ddd; background: #fff; border-radius: 4px; cursor: pointer;">▲</button>
+                        <button onclick="moveOption(${index}, 1)" style="padding: 4px 8px; border: 1px solid #ddd; background: #fff; border-radius: 4px; cursor: pointer;">▼</button>
+                        <button onclick="deleteOption(${index})" style="padding: 4px 8px; border: 1px solid #f5c6cb; background: #f8d7da; color: #721c24; border-radius: 4px; cursor: pointer; margin-left: 5px;">삭제</button>
+                    </td>
+                `;
+                optTbody.appendChild(tr);
+            });
+            try { localStorage.setItem('resvOptions', JSON.stringify(optData)); } catch(e) {}
+        }
+
+        function addResvOption() {
+            const input = document.getElementById('new-opt-text');
+            const text = input.value.trim();
+            if(!text) { alert('옵션 항목 이름을 입력해주세요.'); return; }
+            optData.push({ text: text, active: true });
+            input.value = '';
+            renderOptions();
+        }
+
+        function toggleOption(index) {
+            optData[index].active = !optData[index].active;
+            renderOptions();
+        }
+
+        function moveOption(index, direction) {
+            if (index + direction < 0 || index + direction >= optData.length) return;
+            const temp = optData[index];
+            optData[index] = optData[index + direction];
+            optData[index + direction] = temp;
+            renderOptions();
+        }
+
+        function deleteOption(index) {
+            if(confirm('이 옵션을 신청 폼에서 삭제하시겠습니까? 삭제 즉시 사용자 화면에서도 사라집니다.')) {
+                optData.splice(index, 1);
+                renderOptions();
+            }
+        }
+        
+        try { renderOptions(); } catch(e) {}
+        try { renderGuidePrograms(); } catch(e) {}
+        try { renderFacilityPrograms(); } catch(e) {}
+        
+        // --- 사이드바 메뉴 아코디언 로직 --- //
+        function toggleSubmenu(elem, event) {
+            event.preventDefault();
+            const parentLi = elem.parentElement;
+            parentLi.classList.toggle('active');
+        }
+
+        // --- 탭(페이지 섹션) 전환 로직 --- //
+        function switchPage(pageId, menuId) {
+            document.querySelectorAll('.page-section').forEach(el => {
+                el.style.display = 'none';
+                el.classList.remove('active');
+            });
+            const target = document.getElementById(pageId);
+            if(target) {
+                target.style.display = 'flex';
+                target.classList.add('active');
+            }
+            
+            document.querySelectorAll('.submenu li').forEach(li => {
+                li.classList.remove('active');
+            });
+            const activeMenu = document.getElementById(menuId);
+            if(activeMenu) {
+                activeMenu.classList.add('active');
+            }
+        }
+
+        // --- 연수.워크샵 관리 UI 제어 --- //
+        let trainingPrograms = [];
+        try { trainingPrograms = JSON.parse(localStorage.getItem('trainingPrograms')); } catch(e) {}
+        if (!trainingPrograms || !Array.isArray(trainingPrograms)) {
+            trainingPrograms = [];
+        }
+        // 기본 마이그레이션: 기존 단일 imgUrl 구조를 다중 images 배열로 변환 및 가로/세로 배열 길이 동기화
+        trainingPrograms.forEach(p => {
+            if(!p.images) {
+                p.images = p.imgUrl ? [p.imgUrl] : [];
+                delete p.imgUrl;
+            }
+            if(!p.imagesVertical) p.imagesVertical = [];
+            
+            const maxLen = Math.max(p.images.length, p.imagesVertical.length);
+            while(p.images.length < maxLen) p.images.push('');
+            while(p.imagesVertical.length < maxLen) p.imagesVertical.push('');
+        });
+
+        // --- 안내 관리 데이터 초기화 --- //
+        let guidePrograms = [];
+        try { guidePrograms = JSON.parse(localStorage.getItem('guidePrograms')); } catch(e) {}
+        if (!guidePrograms || !Array.isArray(guidePrograms)) { guidePrograms = []; }
+        guidePrograms.forEach(p => {
+            if(!p.images) { p.images = p.imgUrl ? [p.imgUrl] : []; delete p.imgUrl; }
+            if(!p.imagesVertical) p.imagesVertical = [];
+            const maxLen = Math.max(p.images.length, p.imagesVertical.length);
+            while(p.images.length < maxLen) p.images.push('');
+            while(p.imagesVertical.length < maxLen) p.imagesVertical.push('');
+        });
+
+        // --- 시설소개 관리 데이터 초기화 --- //
+        let facilityPrograms = [];
+        try { facilityPrograms = JSON.parse(localStorage.getItem('facilityPrograms')); } catch(e) {}
+        if (!facilityPrograms || !Array.isArray(facilityPrograms)) { facilityPrograms = []; }
+        facilityPrograms.forEach(p => {
+            if(!p.images) { p.images = p.imgUrl ? [p.imgUrl] : []; delete p.imgUrl; }
+            if(!p.imagesVertical) p.imagesVertical = [];
+            const maxLen = Math.max(p.images.length, p.imagesVertical.length);
+            while(p.images.length < maxLen) p.images.push('');
+            while(p.imagesVertical.length < maxLen) p.imagesVertical.push('');
+        });
+
+        // ========================================================
+
+        // ★ 공통 이미지 관리 유틸리티 (안내 / 시설소개 / 연수.워크샵 공용)
+        // - 이 함수만 수정하면 모든 섹션에 동일하게 반영됩니다.
+        // ========================================================
+        const menuImageCommon = {
+
+            /**
+             * 섹션별 설정 정보
+             * prefix       : HTML id prefix (tp, gp, fp)
+             * dataArray    : 데이터 배열 참조 getter
+             * storageKey   : localStorage 키
+             * listId       : 목록 DOM id
+             * itemClass    : 카드 CSS 클래스
+             * expandedClass: 펼침 영역 CSS 클래스
+             * renderFn     : 재렌더링 함수 이름(문자열)
+             * label        : 저장 성공 메시지용 명칭
+             */
+            configs: {
+                tp: {
+                    prefix: 'tp',
+                    getData: () => trainingPrograms,
+                    storageKey: 'trainingPrograms',
+                    listId: 'training-list',
+                    itemClass: 'training-item',
+                    expandedClass: 'training-expanded',
+                    renderFn: 'renderTrainingPrograms',
+                    label: '연수.워크샵'
+                },
+                gp: {
+                    prefix: 'gp',
+                    getData: () => guidePrograms,
+                    storageKey: 'guidePrograms',
+                    listId: 'guide-list',
+                    itemClass: 'guide-item',
+                    expandedClass: 'guide-expanded',
+                    renderFn: 'renderGuidePrograms',
+                    label: '안내'
+                },
+                fp: {
+                    prefix: 'fp',
+                    getData: () => facilityPrograms,
+                    storageKey: 'facilityPrograms',
+                    listId: 'facility-list',
+                    itemClass: 'facility-item',
+                    expandedClass: 'facility-expanded',
+                    renderFn: 'renderFacilityPrograms',
+                    label: '시설소개'
+                }
+            },
+
+            /** localStorage 저장 */
+            save(cfg) {
+                try { localStorage.setItem(cfg.storageKey, JSON.stringify(cfg.getData())); } catch(e) {}
+            },
+
+            /** 재렌더링 */
+            render(cfg) {
+                window[cfg.renderFn]();
+            },
+
+            /** 토글 스위치 변경 */
+            toggleLayout(prefix, index, element) {
+                const cfg = this.configs[prefix];
+                const data = cfg.getData();
+                const titleVal = document.getElementById(`${prefix}-title-${index}`).value;
+                data[index].title = titleVal;
+                data[index].isHorizontal = element.checked;
+                this.save(cfg);
+                this.render(cfg);
+            },
+
+            /** 이미지 박스 추가 */
+            addImageBox(prefix, index) {
+                const cfg = this.configs[prefix];
+                const data = cfg.getData();
+                if(!data[index].images) data[index].images = [];
+                if(!data[index].imagesVertical) data[index].imagesVertical = [];
+                data[index].images.push('');
+                data[index].imagesVertical.push('');
+                this.render(cfg);
+            },
+
+            /** 이미지 지우기 (박스 유지) */
+            clearImage(prefix, index, imgIndex) {
+                if(!confirm('해당 이미지를 지우시겠습니까? (박스는 유지되며 저장 시 반영됩니다)')) return;
+                const cfg = this.configs[prefix];
+                const data = cfg.getData();
+                const isHoriz = data[index].isHorizontal !== false;
+                if(isHoriz) {
+                    data[index].images[imgIndex] = '';
+                } else {
+                    data[index].imagesVertical[imgIndex] = '';
+                }
+                this.render(cfg);
+            },
+
+            /** 이미지 박스 삭제 (가로/세로 함께) */
+            deleteImageBox(prefix, index, imgIndex) {
+                if(!confirm('이 박스를 완전히 삭제하시겠습니까? (가로/세로 이미지 모두 삭제되며 뒷 항목이 당겨집니다. 저장 시 최종 반영됩니다)')) return;
+                const cfg = this.configs[prefix];
+                const data = cfg.getData();
+                if(data[index].images) data[index].images.splice(imgIndex, 1);
+                if(data[index].imagesVertical) data[index].imagesVertical.splice(imgIndex, 1);
+                this.render(cfg);
+            },
+
+            /** 이미지 업로드 미리보기 & 저장 */
+            previewImage(e, prefix, index, imgIndex) {
+                const cfg = this.configs[prefix];
+                const data = cfg.getData();
+                const file = e.target.files[0];
+                if(!file) return;
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        let w = img.width, h = img.height;
+                        const MAX_W = 800;
+                        if(w > MAX_W) { h = Math.round((h * MAX_W) / w); w = MAX_W; }
+                        canvas.width = w; canvas.height = h;
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const isHoriz = data[index].isHorizontal !== false;
+                        if(isHoriz) {
+                            if(!data[index].images) data[index].images = [];
+                            data[index].images[imgIndex] = canvas.toDataURL('image/jpeg', 0.8);
+                        } else {
+                            if(!data[index].imagesVertical) data[index].imagesVertical = [];
+                            data[index].imagesVertical[imgIndex] = canvas.toDataURL('image/jpeg', 0.8);
+                        }
+                        this.render(cfg);
+                    };
+                    img.src = evt.target.result;
+                };
+                reader.readAsDataURL(file);
+            },
+
+            /** 저장 버튼 */
+            saveProgram(prefix, index) {
+                const cfg = this.configs[prefix];
+                const data = cfg.getData();
+                const titleInput = document.getElementById(`${prefix}-title-${index}`);
+                if(titleInput) data[index].title = titleInput.value;
+                const layoutInput = document.getElementById(`${prefix}-layout-${index}`);
+                if(layoutInput) data[index].isHorizontal = layoutInput.checked;
+                try {
+                    this.save(cfg);
+                    showToast(`${cfg.label} 항목이 저장되었습니다.`);
+                    this.render(cfg);
+                } catch(e) {
+                    showToast('브라우저 용량이 부족하여 저장에 실패했습니다. 이미지를 작게 올리거나 데이터 정리를 해주세요.');
+                }
+            },
+
+            /** 서브메뉴 삭제 */
+            deleteProgram(prefix, index) {
+                if(!confirm('이 항목을 삭제하시겠습니까?')) return;
+                const cfg = this.configs[prefix];
+                const data = cfg.getData();
+                data.splice(index, 1);
+                this.save(cfg);
+                this.render(cfg);
+            },
+
+            /** 펼침/접힘 토글 */
+            toggleExpand(btn, prefix, index) {
+                const cfg = this.configs[prefix];
+                const data = cfg.getData();
+                const card = btn.closest(`.${cfg.itemClass}`);
+                const expandedArea = card.querySelector(`.${cfg.expandedClass}`);
+                if(expandedArea.style.display === 'none') {
+                    expandedArea.style.display = 'flex';
+                    btn.innerHTML = '<span>▲</span> 접힘';
+                    data[index].expanded = true;
+                } else {
+                    expandedArea.style.display = 'none';
+                    btn.innerHTML = '<span>▼</span> 펼침';
+                    data[index].expanded = false;
+                }
+                this.save(cfg);
+            },
+
+            /** 이미지 박스 HTML 생성 (renderXxxPrograms 내부에서 호출) */
+            buildImagesHtml(prefix, prog, index) {
+                const currentImages = prog.isHorizontal !== false ? (prog.images || []) : (prog.imagesVertical || []);
+                const boxesHtml = currentImages.map((imgUrl, imgIndex) => {
+                    const otherImgUrl = prog.isHorizontal !== false
+                        ? (prog.imagesVertical && prog.imagesVertical[imgIndex] ? prog.imagesVertical[imgIndex] : '')
+                        : (prog.images && prog.images[imgIndex] ? prog.images[imgIndex] : '');
+                    const hasBgImg = !imgUrl && otherImgUrl;
+                    return `
+                    <div class="preview-box" id="${prefix}-preview-box-${index}-${imgIndex}" style="position:relative; width:100%; height:350px; background:#f9f9f9; border:2px dashed #ccc; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                        <input type="file" id="${prefix}-file-${index}-${imgIndex}" accept="image/*" onchange="menuImageCommon.previewImage(event,'${prefix}',${index},${imgIndex})" style="display:none;">
+                        ${imgUrl ? `
+                            <img src="${imgUrl}" style="width:100%; height:100%; object-fit:cover; display:block;">
+                            <div style="position:absolute; top:20px; right:20px; display:flex; gap:10px;">
+                                <button onclick="document.getElementById('${prefix}-file-${index}-${imgIndex}').click()" style="padding:10px 20px; background:rgba(42,36,33,0.9); color:#fff; border:none; border-radius:4px; font-weight:600; cursor:pointer; font-size:0.95rem; box-shadow:0 4px 10px rgba(0,0,0,0.2);">이미지 수정</button>
+                                <button onclick="menuImageCommon.clearImage('${prefix}',${index},${imgIndex})" style="padding:10px 20px; background:rgba(231,76,60,0.9); color:#fff; border:none; border-radius:4px; font-weight:600; cursor:pointer; font-size:0.95rem; box-shadow:0 4px 10px rgba(0,0,0,0.2);">이미지 지우기</button>
+                                <button onclick="menuImageCommon.deleteImageBox('${prefix}',${index},${imgIndex})" style="padding:10px 20px; background:rgba(100,100,100,0.9); color:#fff; border:none; border-radius:4px; font-weight:600; cursor:pointer; font-size:0.95rem; box-shadow:0 4px 10px rgba(0,0,0,0.2);">박스 삭제</button>
+                            </div>
+                        ` : `
+                            ${hasBgImg ? `<img src="${otherImgUrl}" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0.5; z-index:0;">` : ''}
+                            <div onclick="document.getElementById('${prefix}-file-${index}-${imgIndex}').click()" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative; z-index:1;">
+                                <span style="color:#AA8B56; font-size:1.1rem; font-weight:600; background:rgba(255,255,255,0.7); padding:5px 15px; border-radius:4px;">+ 이미지 추가</span>
+                                <button onclick="event.stopPropagation(); menuImageCommon.deleteImageBox('${prefix}',${index},${imgIndex})" style="position:absolute; top:20px; right:20px; padding:8px 15px; background:rgba(231,76,60,0.9); color:#fff; border:none; border-radius:4px; font-weight:600; cursor:pointer; font-size:0.85rem; box-shadow:0 4px 10px rgba(0,0,0,0.2);">박스 삭제</button>
+                            </div>
+                        `}
+                    </div>`;
+                }).join('');
+
+                return `
+                <div id="${prefix}-images-container-${index}" style="display:flex; flex-direction:column; gap:20px; align-items:center; margin-bottom:${currentImages.length > 0 ? '30px' : '0'};">
+                    ${boxesHtml}
+                </div>
+                <div style="text-align:center; margin-bottom:20px;">
+                    <button onclick="menuImageCommon.addImageBox('${prefix}',${index})" style="display:inline-flex; align-items:center; padding:8px 25px; background:#fff; color:#AA8B56; border:2px solid #AA8B56; border-radius:30px; font-weight:700; cursor:pointer; font-size:1rem; transition:0.2s; box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+                        이미지등록 <span style="font-size:1.3rem; margin-left:8px; line-height:1;">+</span>
+                    </button>
+                </div>`;
+            },
+
+            /** 카드 전체 HTML 생성 (renderXxxPrograms에서 사용) */
+            buildCardHtml(prefix, prog, index) {
+                const cfg = this.configs[prefix];
+                const isExpanded = prog.expanded !== false;
+                return `
+                <div class="card ${cfg.itemClass}" data-index="${index}" style="margin-bottom:20px; box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:15px;">
+                        <div style="display:flex; align-items:center; gap:15px; flex:1;">
+                            <span style="font-weight:bold; color:#555; display:flex; align-items:center; gap:5px;">
+                                <svg onclick="menuImageCommon.deleteProgram('${prefix}',${index})" style="cursor:pointer; color:#e74c3c; width:18px; height:18px; margin-right:2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" title="서브메뉴 삭제"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                서브메뉴명
+                            </span>
+                            <input type="text" id="${prefix}-title-${index}" value="${prog.title || ''}" placeholder="서브메뉴 제목 입력" style="padding:10px; border:1px solid #ddd; border-radius:4px; flex:1; font-size:0.95rem;">
+                            <div style="display:flex; align-items:center;">
+                                <button onclick="menuImageCommon.saveProgram('${prefix}',${index})" style="margin-right:15px; padding:10px 20px; background:#2A2421; color:#fff; border:none; border-radius:4px; cursor:pointer; font-weight:500;">저장</button>
+                                <label class="switch type-layout">
+                                    <input type="checkbox" id="${prefix}-layout-${index}" ${prog.isHorizontal !== false ? 'checked' : ''} onchange="menuImageCommon.toggleLayout('${prefix}',${index},this)">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <button onclick="menuImageCommon.toggleExpand(this,'${prefix}',${index})" style="padding:10px 15px; background:#fff; border:1px solid #ddd; border-radius:4px; cursor:pointer; font-weight:500; display:flex; align-items:center; gap:5px; transition:0.2s;">
+                                ${isExpanded ? '<span>▲</span> 접힘' : '<span>▼</span> 펼침'}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="${cfg.expandedClass}" style="display:${isExpanded ? 'flex' : 'none'}; flex-direction:column; align-items:center; margin-top:20px; padding-top:20px; border-top:1px dashed #eee;">
+                        <div style="width:100%; max-width:1440px;">
+                            ${this.buildImagesHtml(prefix, prog, index)}
+                        </div>
+                    </div>
+                </div>`;
+            }
+        };
+        // ★ 공통 유틸리티 끝 ========================================================
+        // -- 연수.워크샵 래퍼 함수 (공통 함수 호출) --
+        function renderTrainingPrograms() {
+            const list = document.getElementById('training-list');
+            list.innerHTML = '';
+            trainingPrograms.forEach((prog, index) => {
+                list.insertAdjacentHTML('beforeend', menuImageCommon.buildCardHtml('tp', prog, index));
+            });
+        }
+        function addTrainingProgram() {
+            trainingPrograms.push({ title: '', isHorizontal: true, images: [], imagesVertical: [], content: '', expanded: true });
+            renderTrainingPrograms();
+        }
+
+        // -- 안내 래퍼 함수 (공통 함수 호출) --
+        function renderGuidePrograms() {
+            const list = document.getElementById('guide-list');
+            list.innerHTML = '';
+            guidePrograms.forEach((prog, index) => {
+                list.insertAdjacentHTML('beforeend', menuImageCommon.buildCardHtml('gp', prog, index));
+            });
+        }
+        function addGuideProgram() {
+            guidePrograms.push({ title: '', isHorizontal: true, images: [], imagesVertical: [], content: '', expanded: true });
+            renderGuidePrograms();
+        }
+
+        // -- 시설소개 래퍼 함수 (공통 함수 호출) --
+        function renderFacilityPrograms() {
+            const list = document.getElementById('facility-list');
+            list.innerHTML = '';
+            facilityPrograms.forEach((prog, index) => {
+                list.insertAdjacentHTML('beforeend', menuImageCommon.buildCardHtml('fp', prog, index));
+            });
+        }
+        function addFacilityProgram() {
+            facilityPrograms.push({ title: '', isHorizontal: true, images: [], imagesVertical: [], content: '', expanded: true });
+            renderFacilityPrograms();
+        }
+
+
+
+        
+
+        
+
+// --- 컨텐츠 연결 관리 로직 --- //
+        let contentData = [];
+        try {
+            contentData = JSON.parse(localStorage.getItem('contents')) || [];
+        } catch(e) {
+            contentData = [];
+        }
+
+        // localStorage 키 자체가 없을 때(null)만 기본 샘플 데이터 저장 - 사용자가 삭제한 빈 목록을 덮어쓰지 않음
+        if (localStorage.getItem('contents') === null) {
+            contentData = [
+                { title: "최부자 고택 랜선 투어", desc: "경주 교동 최부자댁의 역사와 주요 관람 포인트를 온라인으로 미리 만나보세요.", heart: 128, view: 3420, url: "https://ko.wikipedia.org/wiki/%EA%B2%경%EC%A3%BC_%EC%B5%9C%EB%B6%80%EC%9E%90", img: "https://images.unsplash.com/photo-1546874177-9e664107314e?auto=format&fit=crop&q=80&w=800" },
+                { title: "전통 다도 체험 가이드", desc: "고즈넉한 한옥 대청마루에서 즐기는 전통 차 예절과 깊고 은은한 향기", heart: 89, view: 1250, url: "https://example.com/tea", img: "https://images.unsplash.com/photo-1582650810484-9ba092eacdc0?auto=format&fit=crop&q=80&w=800" },
+                { title: "9대 진사의 학문 세계", desc: "조선시대 선비의 철학과 가계 발전을 이끈 최부자 가문의 특별한 교육 철학", heart: 245, view: 5680, url: "", img: "https://images.unsplash.com/photo-1533055640609-24b498dfd74c?auto=format&fit=crop&q=80&w=800" },
+                { title: "한옥 담장의 사계절", desc: "봄꽃부터 겨울눈까지, 최부자 고택이 품고 있는 계절마다의 절경 화보집", heart: 412, view: 8900, url: "https://unsplash.com/s/photos/hanok", img: "https://images.unsplash.com/photo-1518182170546-076616fd6411?auto=format&fit=crop&q=80&w=800" },
+                { title: "주말 명가 국악 공연", desc: "매주 주말 오픈되는 최부자댁 마당에서 펼쳐지는 특별하고 아름다운 국악 향연", heart: 367, view: 2890, url: "", img: "https://images.unsplash.com/photo-1594902046894-348574cdba27?auto=format&fit=crop&q=80&w=800" }
+            ];
+            localStorage.setItem('contents', JSON.stringify(contentData));
+        }
+
+        let editingContentIndex = -1;
+        let selectedContentFile = null;
+
+        function renderContents(filterText = '') {
+            const grid = document.getElementById('content-grid');
+            grid.innerHTML = '';
+            
+            let filtered = contentData;
+            if(filterText.trim() !== '') {
+                const keyword = filterText.toLowerCase();
+                filtered = contentData.filter(c => c.title.toLowerCase().includes(keyword) || c.desc.toLowerCase().includes(keyword));
+            }
+            
+            document.getElementById('content-total-count').innerText = filtered.length;
+
+            filtered.forEach((item) => {
+                const idx = contentData.indexOf(item);
+                
+                const card = document.createElement('div');
+                card.style.cssText = 'background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); cursor: pointer; transition: 0.2s; border: 1px solid #ebebeb; position: relative;';
+                card.onmouseover = () => { card.style.transform = 'translateY(-5px)'; card.style.boxShadow = '0 8px 25px rgba(0,0,0,0.1)'; };
+                card.onmouseout = () => { card.style.transform = 'none'; card.style.boxShadow = '0 4px 15px rgba(0,0,0,0.05)'; };
+                card.onclick = () => openViewerModal(idx);
+                
+                card.innerHTML = `
+                    <div style="width: 100%; aspect-ratio: 4/3; background: #eee; overflow: hidden; border-bottom: 1px solid #ebebeb; position: relative;">
+                        <img src="${item.img || ''}" style="width: 100%; height: 100%; object-fit: cover; display: ${item.img ? 'block' : 'none'};">
+                        <button onclick="event.stopPropagation(); editContent(${idx})" style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.65); color: #fff; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; z-index: 10; font-weight: 500; backdrop-filter: blur(4px);">수정</button>
+                    </div>
+                    <div style="padding: 15px;">
+                        <h4 style="margin: 0 0 10px 0; font-size: 1.1rem; color: #2A2421; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.title}</h4>
+                        <p style="margin: 0 0 15px 0; font-size: 0.85rem; color: #666; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.5em; line-height: 1.25em;">${item.desc}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #999; border-top: 1px dashed #eee; padding-top: 10px;">
+                            <div style="display: flex; gap: 15px;">
+                                <span style="display: flex; align-items: center; gap: 5px;">👀 ${item.view || 0}</span>
+                                <span style="display: flex; align-items: center; gap: 5px; color: #e74c3c;">♥ <span id="heart-count-${idx}">${item.heart || 0}</span></span>
+                            </div>
+                            <button id="heart-btn-${idx}" onclick="event.stopPropagation(); addHeart(${idx})" style="background: ${item.isLiked ? '#ff6b6b' : 'none'}; border: 1px solid #ff6b6b; color: ${item.isLiked ? '#fff' : '#ff6b6b'}; border-radius: 20px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 3px; transition: 0.2s;" onmouseover="if(!contentData[${idx}].isLiked){this.style.background='#ff6b6b'; this.style.color='#fff';}" onmouseout="if(!contentData[${idx}].isLiked){this.style.background='none'; this.style.color='#ff6b6b';}">
+                                ${item.isLiked ? '♥ 취소' : '♥ +1'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterContents() {
+            const keyword = document.getElementById('content-search').value;
+            renderContents(keyword);
+        }
+
+        function addHeart(index) {
+            const item = contentData[index];
+            if (item.isLiked) {
+                item.heart = Math.max(0, (item.heart || 0) - 1);
+                item.isLiked = false;
+            } else {
+                item.heart = (item.heart || 0) + 1;
+                item.isLiked = true;
+            }
+            
+            localStorage.setItem('contents', JSON.stringify(contentData));
+            
+            document.getElementById('heart-count-' + index).innerText = item.heart;
+            const btn = document.getElementById('heart-btn-' + index);
+            if (item.isLiked) {
+                btn.innerHTML = '♥ 취소';
+                btn.style.background = '#ff6b6b';
+                btn.style.color = '#fff';
+            } else {
+                btn.innerHTML = '♥ +1';
+                btn.style.background = 'none';
+                btn.style.color = '#ff6b6b';
+            }
+        }
+
+        function previewContentImage(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            selectedContentFile = file;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('content-modal-preview').src = e.target.result;
+                document.getElementById('content-modal-preview').style.display = 'block';
+                document.getElementById('content-preview-box').querySelector('span').style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function openContentModal() {
+            editingContentIndex = -1;
+            selectedContentFile = null;
+            document.getElementById('content-modal-header-title').innerText = '새 컨텐츠 추가';
+            document.getElementById('content-modal-file').value = '';
+            document.getElementById('content-modal-title').value = '';
+            document.getElementById('content-modal-url').value = '';
+            document.getElementById('content-modal-desc').value = '';
+            document.getElementById('content-modal-heart').value = '0';
+            document.getElementById('content-modal-view').value = '0';
+            document.getElementById('content-modal-preview').src = '';
+            document.getElementById('content-modal-preview').style.display = 'none';
+            document.getElementById('content-preview-box').querySelector('span').style.display = 'inline';
+            document.getElementById('btn-content-delete').style.display = 'none';
+            document.getElementById('content-modal').style.display = 'flex';
+        }
+
+        function editContent(index) {
+            editingContentIndex = index;
+            selectedContentFile = null;
+            const item = contentData[index];
+            document.getElementById('content-modal-header-title').innerText = '컨텐츠 수정';
+            document.getElementById('content-modal-file').value = '';
+            document.getElementById('content-modal-title').value = item.title || '';
+            document.getElementById('content-modal-url').value = item.url || '';
+            document.getElementById('content-modal-desc').value = item.desc || '';
+            document.getElementById('content-modal-heart').value = item.heart || '0';
+            document.getElementById('content-modal-view').value = item.view || '0';
+            
+            if(item.img) {
+                document.getElementById('content-modal-preview').src = item.img;
+                document.getElementById('content-modal-preview').style.display = 'block';
+                document.getElementById('content-preview-box').querySelector('span').style.display = 'none';
+            } else {
+                document.getElementById('content-modal-preview').src = '';
+                document.getElementById('content-modal-preview').style.display = 'none';
+                document.getElementById('content-preview-box').querySelector('span').style.display = 'inline';
+            }
+            
+            document.getElementById('btn-content-delete').style.display = 'block';
+            document.getElementById('content-modal').style.display = 'flex';
+        }
+
+        function closeContentModal() {
+            document.getElementById('content-modal').style.display = 'none';
+        }
+
+        function saveContent() {
+            const title = document.getElementById('content-modal-title').value.trim();
+            if(!title) {
+                alert('제목을 입력해주세요.');
+                return;
+            }
+            const desc = document.getElementById('content-modal-desc').value.trim();
+            const url = document.getElementById('content-modal-url').value.trim();
+            const heart = parseInt(document.getElementById('content-modal-heart').value) || 0;
+            const view = parseInt(document.getElementById('content-modal-view').value) || 0;
+
+            if(!selectedContentFile && editingContentIndex === -1 && !document.getElementById('content-modal-preview').src) {
+                alert('이미지를 첨부해주세요.');
+                return;
+            }
+
+            const processSave = (imgData) => {
+                const newContent = {
+                    title: title,
+                    desc: desc,
+                    url: url,
+                    heart: heart,
+                    view: view
+                };
+                
+                if(editingContentIndex === -1) {
+                    newContent.img = imgData || '';
+                    contentData.unshift(newContent);
+                } else {
+                    newContent.img = imgData !== null ? imgData : contentData[editingContentIndex].img;
+                    contentData[editingContentIndex] = newContent;
+                }
+
+                try {
+                    localStorage.setItem('contents', JSON.stringify(contentData));
+                    renderContents(document.getElementById('content-search').value);
+                    closeContentModal();
+                    showToast('컨텐츠가 저장되었습니다.');
+                } catch(e) {
+                    alert('저장 공간 용량 한계로 저장할 수 없습니다. 이미지 크기를 줄여주세요.');
+                }
+            };
+
+            if(selectedContentFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        let targetWidth = 800;
+                        let targetHeight = 600;
+                        canvas.width = targetWidth;
+                        canvas.height = targetHeight;
+                        
+                        const imgRatio = img.width / img.height;
+                        const targetRatio = targetWidth / targetHeight;
+                        let sWidth = img.width;
+                        let sHeight = img.height;
+                        let sx = 0;
+                        let sy = 0;
+
+                        if (imgRatio > targetRatio) {
+                            sWidth = img.height * targetRatio;
+                            sx = (img.width - sWidth) / 2;
+                        } else {
+                            sHeight = img.width / targetRatio;
+                            sy = (img.height - sHeight) / 2;
+                        }
+
+                        ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, targetWidth, targetHeight);
+                        processSave(canvas.toDataURL('image/jpeg', 0.8));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(selectedContentFile);
+            } else {
+                processSave(null);
+            }
+        }
+
+        function deleteContentFromModal() {
+            if(editingContentIndex !== -1 && confirm('정말 이 컨텐츠를 삭제하시겠습니까?')) {
+                contentData.splice(editingContentIndex, 1);
+                localStorage.setItem('contents', JSON.stringify(contentData));
+                renderContents(document.getElementById('content-search').value);
+                closeContentModal();
+                showToast('컨텐츠가 삭제되었습니다.');
+            }
+        }
+
+        function getEmbedUrl(url) {
+            let safeUrl = url.trim();
+            if(!safeUrl.startsWith('http://') && !safeUrl.startsWith('https://')) {
+                safeUrl = 'https://' + safeUrl;
+            }
+            
+            // 유튜브 영상 주소 자동 변환 로직 (iframe embed 형식)
+            const ytRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=|shorts\/)|youtu\.be\/)([^"&?\/\s]{11})/i;
+            const match = safeUrl.match(ytRegex);
+            if (match && match[1]) {
+                return 'https://www.youtube.com/embed/' + match[1];
+            }
+            return safeUrl;
+        }
+
+        function openViewerModal(index) {
+            const item = contentData[index];
+            document.getElementById('viewer-modal-title').innerText = item.title;
+            document.getElementById('viewer-modal-view').innerText = item.view || 0;
+            document.getElementById('viewer-modal-heart').innerText = item.heart || 0;
+            
+            const iframe = document.getElementById('viewer-iframe');
+            if (item.url) {
+                iframe.src = getEmbedUrl(item.url);
+                
+                // 유튜브 플레이어는 기본 referrer 속성값 또는 allow 속성이 필요할 수 있음
+                if (iframe.src.includes('youtube.com/embed/')) {
+                    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+                } else {
+                    iframe.setAttribute('referrerpolicy', 'no-referrer');
+                    iframe.removeAttribute('allow');
+                }
+                
+                iframe.removeAttribute('srcdoc');
+            } else {
+                iframe.removeAttribute('src');
+                iframe.srcdoc = `
+                    <div style="display:flex; justify-content:center; align-items:center; height:100%; font-family:sans-serif; background:#f4f6f9; color:#888; flex-direction:column; gap:10px;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                        <span style="font-size:1.1rem; font-weight:500;">연결된 대상 URL 주소가 없습니다.</span>
+                    </div>
+                `;
+            }
+            document.getElementById('viewer-modal').style.display = 'flex';
+        }
+
+        function closeViewerModal() {
+            document.getElementById('viewer-iframe').src = '';
+            document.getElementById('viewer-iframe').removeAttribute('srcdoc');
+            document.getElementById('viewer-modal').style.display = 'none';
+        }
+
+        // 초기 화면 세팅
+        window.addEventListener('DOMContentLoaded', () => {
+            if(trainingPrograms.length === 0) {
+                addTrainingProgram();
+            } else {
+                renderTrainingPrograms();
+            }
+            renderContents();
+        });
+
+    </script>
+</body>
+</html>
